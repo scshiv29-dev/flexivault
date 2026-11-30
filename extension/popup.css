@@ -1109,3 +1109,46 @@ body.fullpage .toast {
   flex: 1;
   border-top: 1px solid var(--border-strong);
 }
+
+/* ---------- item editor ---------- */
+
+.field-row {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+.field-row input {
+  flex: 1;
+  min-width: 0;
+}
+.field input.mono {
+  font-family: "Space Mono", ui-monospace, Menlo, monospace;
+  font-size: 12.5px;
+}
+.field textarea {
+  width: 100%;
+  min-height: 72px;
+  resize: vertical;
+  background: var(--card-alt);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 11px 13px;
+  font: inherit;
+  font-size: 13px;
+  line-height: 1.45;
+  color: inherit;
+  outline: none;
+  transition: border-color 120ms ease;
+}
+.field textarea.tall {
+  min-height: 160px;
+}
+.field textarea:focus {
+  border-color: var(--accent);
+}
+.field textarea::placeholder {
+  color: var(--faint);
+}
+.new-row {
+  margin: 10px 0 4px;
+}

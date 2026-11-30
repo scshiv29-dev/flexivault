@@ -4,8 +4,10 @@ import {
   bytesToBase64,
   decryptItem,
   deriveKeys,
+  encryptItem,
   importVaultKey,
   keyCheck,
+  newItemId,
 } from "./src/crypto.js";
 import {
   formatTotpCode,
@@ -65,6 +67,9 @@ const state = {
   currentTotp: "",
   disconnectArmed: false,
   pullPromise: null,
+  edit: null, // draft being added or edited
+  editReveal: false,
+  deleteArmed: null, // item id awaiting a second tap
 };
 
 let toastTimer = null;
@@ -106,6 +111,10 @@ function render() {
   }
 
   if (state.view === "detail") updateDetailTotp();
+  if (state.view === "edit" && state.focusField === "edit-name") {
+    state.focusField = null;
+    document.getElementById("edit-name")?.focus();
+  }
 }
 
 function friendly(error) {
@@ -649,6 +658,8 @@ async function lockVault(automatic = false) {
   state.needsTotp = false;
   state.error = null;
   state.disconnectArmed = false;
+  state.edit = null;
+  state.deleteArmed = null;
   state.view = state.config ? "locked" : "setup";
   render();
   if (!automatic) toast("Vault locked");
@@ -744,6 +755,196 @@ async function pull(options = {}) {
   })();
 
   return state.pullPromise;
+}
+
+/* ------------------------------ editing ------------------------------ */
+
+const PASSWORD_CHARS =
+  "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789!@#$%^&*-_=+";
+
+function generatePassword(length = 20) {
+  // Rejection sampling keeps every character equally likely.
+  const limit = 256 - (256 % PASSWORD_CHARS.length);
+  let out = "";
+  while (out.length < length) {
+    for (const byte of crypto.getRandomValues(new Uint8Array(length * 2))) {
+      if (byte < limit && out.length < length) {
+        out += PASSWORD_CHARS[byte % PASSWORD_CHARS.length];
+      }
+    }
+  }
+  return out;
+}
+
+function startEdit(item, type = "login") {
+  state.edit = item
+    ? {
+        id: item.id,
+        type: item.type ?? "login",
+        name: item.name ?? "",
+        username: item.username ?? "",
+        password: item.password ?? "",
+        urls: (item.urls ?? []).join("\n"),
+        notes: item.notes ?? "",
+        folder: item.folder ?? "",
+      }
+    : { id: null, type, name: "", username: "", password: "", urls: "", notes: "", folder: "" };
+  if (!item && type === "login" && !state.fullPage) {
+    // Pre-fill the site of the active tab for a new login.
+    const draft = state.edit;
+    chrome.tabs
+      ?.query({ active: true, currentWindow: true })
+      .then(([tab]) => {
+        const url = new URL(tab?.url ?? "");
+        if (!/^https?:$/.test(url.protocol)) return;
+        if (state.edit !== draft || draft.urls) return;
+        draft.urls = `${url.protocol}//${url.host}`;
+        const input = document.getElementById("edit-urls");
+        if (input && !input.value) input.value = draft.urls;
+      })
+      .catch(() => {});
+  }
+  state.focusField = "edit-name";
+  state.editReveal = false;
+  state.deleteArmed = null;
+  state.error = null;
+  state.view = "edit";
+  render();
+}
+
+function optional(value) {
+  const trimmed = String(value ?? "").trim();
+  return trimmed || undefined;
+}
+
+/**
+ * Encrypts one item into the local cache, marks it dirty and pushes it with
+ * the same merge-and-retry path the save prompt uses. Offline edits stay
+ * dirty and are flushed by the next pull.
+ */
+async function persistItem(item) {
+  const rawKey = base64ToBytes(state.session.encryptionKeyB64);
+  const key = await importVaultKey(rawKey);
+  const row = {
+    id: item.id,
+    data: await encryptItem(key, item),
+    updatedAt: item.updatedAt,
+  };
+  const rows = (state.cache?.items ?? []).filter((entry) => entry.id !== item.id);
+  rows.push(row);
+  await saveCache(rows, state.cache?.revision ?? 0, { dirty: true, keepSyncTime: true });
+  state.items = sortItems([...state.items.filter((entry) => entry.id !== item.id), item]);
+
+  if (!state.session.token) return false;
+  let pushed;
+  try {
+    pushed = await pushDirtyCache({
+      config: state.config,
+      session: state.session,
+      cache: state.cache,
+    });
+  } catch {
+    return false;
+  }
+  await saveCache(pushed.cache.items, pushed.cache.revision, { dirty: false });
+  try {
+    // Another device may have changed other items while we merged.
+    state.items = sortItems(await decryptRows(rawKey, pushed.cache.items));
+  } catch {
+    // Keep the local list; the next pull refreshes it.
+  }
+  return true;
+}
+
+async function saveEdit() {
+  const draft = state.edit;
+  if (!draft || state.busy || !state.session?.encryptionKeyB64) return;
+  const name = draft.name.trim();
+  if (!name) {
+    state.error = "Give the item a name.";
+    render();
+    return;
+  }
+
+  const original = draft.id ? state.items.find((item) => item.id === draft.id) : null;
+  if (draft.id && (!original || original.deletedAt)) {
+    state.error = "This item was deleted on another device.";
+    render();
+    return;
+  }
+
+  const now = Date.now();
+  const item = original
+    ? { ...original }
+    : {
+        id: newItemId(),
+        type: draft.type,
+        createdAt: now,
+        favorite: false,
+        ...(draft.type === "login" ? { urls: [], androidPackages: [] } : {}),
+      };
+  item.name = name.slice(0, 200);
+  item.notes = draft.notes.trim() ? draft.notes : undefined;
+  item.folder = optional(draft.folder);
+  if (item.type === "login") {
+    item.username = optional(draft.username);
+    item.password = draft.password || undefined;
+    item.urls = Array.from(
+      new Set(
+        draft.urls
+          .split(/\n+/)
+          .map((value) => value.trim())
+          .filter(Boolean)
+          .map(withScheme)
+      )
+    );
+  }
+  item.updatedAt = now;
+  item.deletedAt = null;
+
+  state.busy = true;
+  state.error = null;
+  render();
+  try {
+    const synced = await persistItem(item);
+    state.edit = null;
+    state.selectedId = item.id;
+    state.view = "detail";
+    toast(
+      synced ? (original ? "Saved" : "Added to vault") : "Saved on this browser — sync pending",
+      synced ? "success" : "danger"
+    );
+  } catch (error) {
+    state.error = friendly(error);
+  } finally {
+    state.busy = false;
+    render();
+  }
+}
+
+async function deleteItem(id) {
+  const item = state.items.find((entry) => entry.id === id);
+  if (!item || state.busy) return;
+  if (state.deleteArmed !== id) {
+    state.deleteArmed = id;
+    render();
+    return;
+  }
+  state.deleteArmed = null;
+  state.busy = true;
+  const now = Date.now();
+  try {
+    // A tombstone, so the deletion reaches the phone and other browsers.
+    const synced = await persistItem({ ...item, deletedAt: now, updatedAt: now });
+    state.selectedId = null;
+    state.view = "vault";
+    toast(synced ? "Item deleted" : "Deleted on this browser — sync pending", synced ? "success" : "danger");
+  } catch (error) {
+    state.error = friendly(error);
+  } finally {
+    state.busy = false;
+    render();
+  }
 }
 
 function currentItem() {
@@ -963,8 +1164,43 @@ document.addEventListener("click", async (event) => {
       state.selectedId = target.dataset.id;
       state.reveal = {};
       state.error = null;
+      state.deleteArmed = null;
       state.view = "detail";
       render();
+      break;
+
+    case "new-item":
+      startEdit(null, target.dataset.type === "note" ? "note" : "login");
+      break;
+
+    case "edit-item": {
+      const item = state.items.find((entry) => entry.id === target.dataset.id);
+      if (item) startEdit(item);
+      break;
+    }
+
+    case "cancel-edit":
+      state.view = state.edit?.id ? "detail" : "vault";
+      state.edit = null;
+      state.error = null;
+      render();
+      break;
+
+    case "delete-item":
+      deleteItem(target.dataset.id);
+      break;
+
+    case "toggle-edit-reveal":
+      state.editReveal = !state.editReveal;
+      render();
+      break;
+
+    case "generate-password":
+      if (state.edit) {
+        state.edit.password = generatePassword();
+        state.editReveal = true;
+        render();
+      }
       break;
 
     case "back":
@@ -1075,6 +1311,13 @@ document.addEventListener("click", async (event) => {
 });
 
 document.addEventListener("input", (event) => {
+  const editField = event.target.dataset?.edit;
+  if (editField && state.edit) {
+    // Kept in state so re-renders (Show, Generate) never lose typed text.
+    state.edit[editField] = event.target.value;
+    markActive();
+    return;
+  }
   const field = event.target.dataset?.field;
   if (!field) return;
 
@@ -1109,11 +1352,20 @@ document.addEventListener("submit", (event) => {
     doUnlock();
   } else if (form.dataset.form === "quick-code") {
     doCodeUnlock();
+  } else if (form.dataset.form === "edit") {
+    saveEdit();
   }
 });
 
 document.addEventListener("keydown", (event) => {
   if (event.key === "Escape") {
+    if (state.view === "edit") {
+      state.view = state.edit?.id ? "detail" : "vault";
+      state.edit = null;
+      state.error = null;
+      render();
+      return;
+    }
     if (state.view === "detail" || state.view === "settings") {
       state.view = "vault";
       state.error = null;

@@ -8,7 +8,8 @@ authenticators migrated automatically.
 
 - **Mobile** — the writer. Create, edit, organize, audit and back up the vault.
 - **Server** — optional sync. Stores only opaque ciphertext, never keys.
-- **Extension** — the reader. Unlock, copy, generate TOTP and autofill.
+- **Extension** — unlock, copy, generate TOTP and autofill; add and edit logins
+  and secure notes.
 
 The mobile app works entirely offline. A server only adds multi-device sync.
 

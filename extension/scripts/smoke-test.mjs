@@ -21,6 +21,7 @@ import { api } from "../src/api.js";
 import {
   base64ToBytes,
   bytesToBase64,
+  decryptItem,
   deriveKeys,
   encryptItem,
   importVaultKey,
@@ -404,6 +405,70 @@ try {
   click('[data-action="filter"][data-filter="all"]');
   await waitFor(() => bodyText().includes("Acme Portal"), "all filter");
   pass("search, empty state and type filters work");
+
+  async function serverItems() {
+    const remote = await api.getVault(server, registered.token);
+    return Promise.all(remote.items.map((row) => decryptItem(vaultKey, row.data)));
+  }
+
+  // Edit a login's password from the popup.
+  click('[data-action="open-item"][data-id="item_demo_login"]');
+  await waitFor(() => query('[data-action="edit-item"]'), "edit button");
+  click('[data-action="edit-item"]');
+  await waitFor(() => query('[data-form="edit"]'), "edit form");
+  assert.equal(query('[data-edit="password"]').value, "s3cret-value");
+  assert.equal(query('[data-edit="password"]').type, "password", "password starts hidden");
+  click('[data-action="generate-password"]');
+  await waitFor(() => query('[data-edit="password"]')?.value.length === 20, "generated password");
+  assert.equal(query('[data-edit="password"]').type, "text", "generated password is shown");
+  type('[data-edit="password"]', "n3w-pass-123");
+  type('[data-edit="urls"]', "acme.test\nhttps://admin.acme.test");
+  submit('[data-form="edit"]');
+  await waitFor(() => query(".detail-head") && bodyText().includes("Saved"), "saved edit");
+  const edited = (await serverItems()).find((entry) => entry.id === "item_demo_login");
+  assert.equal(edited.password, "n3w-pass-123");
+  assert.deepEqual(edited.urls, ["https://acme.test", "https://admin.acme.test"]);
+  assert.equal(edited.username, "ada@example.com", "untouched fields are kept");
+  assert.equal(edited.totp?.secret, TOTP_SECRET, "the 2FA secret survives an edit");
+  assert.ok(edited.updatedAt > edited.createdAt);
+  pass("edit changes a login's password and websites, synced and encrypted");
+
+  // A new secure note.
+  click('[data-action="back"]');
+  await waitFor(() => query('[data-action="new-item"][data-type="note"]'), "new note button");
+  click('[data-action="new-item"][data-type="note"]');
+  await waitFor(() => query('[data-edit="notes"]'), "note form");
+  assert.equal(query('[data-edit="password"]'), null, "notes have no password field");
+  submit('[data-form="edit"]');
+  await waitFor(() => bodyText().includes("Give the item a name"), "name required");
+  type('[data-edit="name"]', "Wi-Fi");
+  type('[data-edit="notes"]', "SSID: home\nKey: <b>hunter2</b>");
+  submit('[data-form="edit"]');
+  await waitFor(
+    () => query(".note-body")?.textContent === "SSID: home\nKey: <b>hunter2</b>",
+    "note detail shows escaped text"
+  );
+  assert.equal(query(".note-body b"), null, "note text is not rendered as HTML");
+  const note = (await serverItems()).find((entry) => entry.name === "Wi-Fi");
+  assert.equal(note.type, "note");
+  assert.equal(note.notes, "SSID: home\nKey: <b>hunter2</b>");
+  click('[data-action="back"]');
+  await waitFor(() => bodyText().includes("4 items"), "note counted");
+  click('[data-action="filter"][data-filter="note"]');
+  await waitFor(() => bodyText().includes("Wi-Fi") && !bodyText().includes("Acme Portal"), "notes filter");
+  click('[data-action="filter"][data-filter="all"]');
+  pass("a secure note is created, encrypted, synced and filterable");
+
+  // Delete needs a second tap and syncs a tombstone.
+  click(`[data-action="open-item"][data-id="${note.id}"]`);
+  await waitFor(() => query('[data-action="delete-item"]'), "delete button");
+  click('[data-action="delete-item"]');
+  await waitFor(() => bodyText().includes("Tap again to delete"), "delete confirmation");
+  click('[data-action="delete-item"]');
+  await waitFor(() => bodyText().includes("3 items") && !bodyText().includes("Wi-Fi"), "note deleted");
+  const tombstone = (await serverItems()).find((entry) => entry.id === note.id);
+  assert.ok(tombstone.deletedAt, "deletion syncs as a tombstone");
+  pass("delete asks twice and syncs a tombstone to other devices");
 
   await bootPopup("?phase=full", "vault.html");
   await waitFor(() => bodyText().includes("Acme Portal"), "full vault");

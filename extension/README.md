@@ -4,7 +4,9 @@ A companion to the FlexiVault mobile app. It unlocks the same end-to-end
 encrypted vault in a compact popup or a dedicated full-page tab, suggests saved
 logins and live TOTP codes directly on matching forms, and fills them when you
 choose an item. It can also offer to save or update a login after a trusted form
-submit. Creating and editing other item types stays on mobile.
+submit. You can add and edit logins (including passwords) and secure notes,
+and delete items, from the popup or the full vault page. Creating cards,
+identities and authenticators stays on mobile.
 
 Manifest V3, plain ES modules, no build step and no remote code.
 
@@ -63,7 +65,18 @@ the internet.
   Lock. The bearer token is kept for a silent re-authentication on next unlock.
 - Disconnect this browser, removing the cached vault, token and config.
 
-Cards, identities and notes are view-only here; edit them on mobile.
+- **Edit** any item: logins get name, username, password (show / generate),
+  websites, notes and folder; secure notes get name, text and folder; cards,
+  identities and authenticators can have their name, notes and folder changed.
+- **+ Login** and **+ Note** add new items. A new login is pre-filled with the
+  active tab's site.
+- **Delete** asks for a second tap and syncs as a tombstone, so the item
+  disappears from the phone and other browsers too.
+
+Edits are encrypted in the browser, written to the local cache first and
+pushed with the same revision check and merge as saves; offline edits stay
+pending and sync on the next unlock or refresh. Card, identity and
+authenticator details are edited on mobile.
 
 ## Development
 
@@ -198,12 +211,11 @@ offers a save/update prompt.
 
 ### Known limitations
 
-- The extension can save and update logins, but it cannot create or edit cards,
-  notes, identities, folders, TOTP seeds or other item types, delete items, or
-  generate passwords.
-- Sync normally pulls. After a save/update it writes the encrypted row locally
-  and pushes with the same revision conflict merge; it is not a general
-  full-vault editor.
+- The extension can add and edit logins and secure notes and delete items, but
+  it cannot create cards, identities or authenticators, or edit card numbers,
+  identity fields or TOTP seeds.
+- Sync normally pulls. After a save, edit or delete it writes the encrypted row
+  locally and pushes with the same revision conflict merge.
 - Inline suggestions require an unlocked session, but a locked form can start a
   local unlock without opening the toolbar popup. The content script recognises
   login, username and common one-time-code fields, including fields inside open

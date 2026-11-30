@@ -36,7 +36,9 @@ function topbar(state) {
 
   const left = vault || setup || locked
     ? BRAND
-    : `<button class="text-btn" data-action="back">← Vault</button>`;
+    : state.view === "edit"
+      ? `<button class="text-btn" data-action="cancel-edit">← Cancel</button>`
+      : `<button class="text-btn" data-action="back">← Vault</button>`;
 
   const actions = vault
     ? `${
@@ -241,6 +243,7 @@ function visibleItems(state) {
     if (state.filter === "login" && item.type !== "login") return false;
     if (state.filter === "codes" && !item.totp?.secret) return false;
     if (state.filter === "card" && item.type !== "card") return false;
+    if (state.filter === "note" && item.type !== "note") return false;
     if (!query) return true;
     return [
       item.name,
@@ -270,8 +273,8 @@ export function vaultListHtml(state) {
     return `<div class="empty">
       <div class="mark-large"></div>
       <h2>A clean slate</h2>
-      <p>Your vault is empty. Add a login, secure note or authenticator in the mobile app —
-      it will appear here after sync.</p>
+      <p>Your vault is empty. Add a login or secure note with the buttons above, or add
+      authenticators and cards in the mobile app.</p>
     </div>`;
   }
   if (filtered.length === 0) {
@@ -290,6 +293,7 @@ function vaultBody(state) {
   const logins = items.filter((item) => item.type === "login").length;
   const codes = items.filter((item) => item.totp?.secret).length;
   const cards = items.filter((item) => item.type === "card").length;
+  const notes = items.filter((item) => item.type === "note").length;
   const list = vaultListHtml(state);
 
   return `<main class="content">
@@ -311,6 +315,12 @@ function vaultBody(state) {
       ${chip(state, "login", "Logins", logins)}
       ${chip(state, "codes", "2FA", codes)}
       ${chip(state, "card", "Cards", cards)}
+      ${chip(state, "note", "Notes", notes)}
+    </div>
+
+    <div class="row-2 new-row">
+      <button class="btn secondary small" data-action="new-item" data-type="login">+ Login</button>
+      <button class="btn secondary small" data-action="new-item" data-type="note">+ Note</button>
     </div>
 
     <div class="item-list" id="vault-list">${list}</div>
@@ -519,8 +529,113 @@ function detailBody(state) {
     ${fillActions}
     ${rows}
 
-    <p class="tiny center" style="margin-top:14px">
-      Edit this item in the mobile app. Changes sync here on the next refresh.
+    <div class="row-2" style="margin-top:14px">
+      <button class="btn secondary" data-action="edit-item" data-id="${escapeHtml(item.id)}">Edit</button>
+      <button class="btn danger" data-action="delete-item" data-id="${escapeHtml(item.id)}">${
+        state.deleteArmed === item.id ? "Tap again to delete" : "Delete"
+      }</button>
+    </div>
+    ${state.deleteArmed === item.id ? `<p class="tiny center" style="margin-top:8px">
+      Deleting removes it from every device on the next sync.</p>` : ""}
+  </main>`;
+}
+
+function editField(label, field, value, options = {}) {
+  const {
+    type = "text",
+    placeholder = "",
+    hint = "",
+    mono = false,
+    extra = "",
+  } = options;
+  return `<div class="field">
+    <label for="edit-${field}">${label}</label>
+    <div class="field-row">
+      <input id="edit-${field}" data-edit="${field}" type="${type}" autocomplete="off"
+        spellcheck="false" ${mono ? 'class="mono"' : ""}
+        placeholder="${escapeHtml(placeholder)}" value="${escapeHtml(value ?? "")}" />
+      ${extra}
+    </div>
+    ${hint ? `<span class="hint">${hint}</span>` : ""}
+  </div>`;
+}
+
+function editArea(label, field, value, options = {}) {
+  const { placeholder = "", hint = "", tall = false } = options;
+  return `<div class="field">
+    <label for="edit-${field}">${label}</label>
+    <textarea id="edit-${field}" data-edit="${field}" spellcheck="${field === "notes"}"
+      class="${tall ? "tall" : ""}" placeholder="${escapeHtml(placeholder)}">${escapeHtml(value ?? "")}</textarea>
+    ${hint ? `<span class="hint">${hint}</span>` : ""}
+  </div>`;
+}
+
+const EDIT_TITLES = {
+  login: ["New login", "Edit login"],
+  note: ["New secure note", "Edit note"],
+};
+
+function editBody(state) {
+  const draft = state.edit;
+  if (!draft) return "";
+  const isNew = !draft.id;
+  const type = draft.type;
+  const [newTitle, editTitle] = EDIT_TITLES[type] ?? ["New item", "Edit item"];
+  const reveal = Boolean(state.editReveal);
+
+  let fields = editField("NAME", "name", draft.name, {
+    placeholder: type === "note" ? "e.g. Wi-Fi details" : "e.g. GitHub",
+  });
+
+  if (type === "login") {
+    fields += editField("USERNAME OR EMAIL", "username", draft.username, {
+      placeholder: "you@example.com",
+    });
+    fields += editField("PASSWORD", "password", draft.password, {
+      type: reveal ? "text" : "password",
+      mono: true,
+      extra: `<button class="mini-btn" type="button" data-action="toggle-edit-reveal">${reveal ? "Hide" : "Show"}</button>
+        <button class="mini-btn" type="button" data-action="generate-password">Generate</button>`,
+    });
+    fields += editArea("WEBSITES", "urls", draft.urls, {
+      placeholder: "github.com",
+      hint: "One per line. Autofill offers this login on these sites.",
+    });
+    fields += editArea("NOTES", "notes", draft.notes, { placeholder: "Optional" });
+  } else if (type === "note") {
+    fields += editArea("NOTE", "notes", draft.notes, {
+      placeholder: "Anything you want to keep private. Encrypted like your passwords.",
+      tall: true,
+    });
+  } else {
+    fields += editArea("NOTES", "notes", draft.notes, { placeholder: "Optional" });
+  }
+  fields += editField("FOLDER", "folder", draft.folder, { placeholder: "Optional" });
+
+  const otherType = !["login", "note"].includes(type);
+
+  return `<main class="content">
+    <div class="hero">
+      <p class="eyebrow">${isNew ? "Add" : "Edit"}</p>
+      <h1 class="display">${escapeHtml(isNew ? newTitle : editTitle)}</h1>
+    </div>
+
+    ${errorCallout(state)}
+
+    ${otherType ? `<div class="callout info"><div>Name, notes and folder can be changed here.
+      Edit ${escapeHtml(type === "totp" ? "authenticator" : type)} details in the mobile app.</div></div>` : ""}
+
+    <form data-form="edit">
+      ${fields}
+      <button class="btn" type="submit" ${state.busy ? "disabled" : ""}>
+        ${state.busy ? '<span class="spinner"></span>' : ""}
+        ${state.busy ? "Encrypting…" : isNew ? "Add to vault" : "Save changes"}
+      </button>
+      <button class="btn ghost" type="button" data-action="cancel-edit">Cancel</button>
+    </form>
+
+    <p class="tiny center" style="margin-top:12px">
+      Encrypted in this browser before it syncs to your other devices.
     </p>
   </main>`;
 }
@@ -531,7 +646,7 @@ function settingsBody(state) {
     <div class="hero">
       <p class="eyebrow">Preferences</p>
       <h1 class="display">Settings</h1>
-      <p class="muted">This extension is a window into your synced vault. Logins can be saved here; other item types are edited on mobile.</p>
+      <p class="muted">Add and edit logins and secure notes here; authenticators, cards and identities are created on mobile.</p>
     </div>
 
     ${errorCallout(state)}
@@ -679,6 +794,9 @@ export function appHtml(state) {
       break;
     case "settings":
       body = settingsBody(state);
+      break;
+    case "edit":
+      body = editBody(state);
       break;
     case "vault":
       body = vaultBody(state);

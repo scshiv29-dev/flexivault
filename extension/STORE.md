@@ -96,9 +96,9 @@ reject a version that is not greater than the currently published one.
 
 ```text
 FlexiVault is a browser companion for a self-hosted, end-to-end encrypted
-password vault. Create and edit most items in the FlexiVault mobile app; the
-extension unlocks the same vault in your browser so you can find a login, copy a
-password or TOTP code, fill a form, and save or update a login after a form
+password vault. The extension unlocks the same vault as the FlexiVault mobile app
+in your browser so you can find a login, copy a password or TOTP code, add or
+edit logins and secure notes, fill a form, and save or update a login after a form
 submit without switching devices.
 
 Features:
@@ -121,8 +121,8 @@ Requirements:
 - A FlexiVault server that you run or choose. This extension does not operate
   or provide a hosted server.
 - A FlexiVault account created in the mobile app, plus the server URL, email
-  and master password. Account creation and editing of cards, notes, identities
-  and TOTP items stay in the app.
+  and master password. Creating cards, identities and TOTP items stays in the
+  app.
 
 Security:
 The master password never leaves the extension's trusted pages. PBKDF2-SHA256
