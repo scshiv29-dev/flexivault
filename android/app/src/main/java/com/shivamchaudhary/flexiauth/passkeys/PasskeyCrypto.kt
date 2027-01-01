@@ -135,6 +135,11 @@ object PasskeyCrypto {
     )
   }
 
+  /** DER header of a P-256 SubjectPublicKeyInfo, up to the uncompressed point. */
+  private val P256_SPKI_PREFIX = java.math.BigInteger(
+    "3059301306072a8648ce3d020106082a8648ce3d03010703420004", 16,
+  ).toByteArray()
+
   fun registrationResponseJson(
     credential: PasskeyCredential,
     options: PasskeyCreationOptions,
@@ -174,6 +179,10 @@ object PasskeyCrypto {
         JSONObject()
           .put("clientDataJSON", encodedClientData(clientDataJson))
           .put("attestationObject", base64UrlEncode(attestation))
+          // Chrome refuses the new passkey without these.
+          .put("authenticatorData", base64UrlEncode(authData))
+          .put("publicKeyAlgorithm", -7)
+          .put("publicKey", base64UrlEncode(P256_SPKI_PREFIX + publicX + publicY))
           .put("transports", JSONArray(listOf("internal")))
       )
       .put("clientExtensionResults", JSONObject())

@@ -125,6 +125,16 @@ class PasskeyCryptoTest {
     )
     assertEquals(0xA3, attestation[0].toInt() and 0xFF)
     assertTrue(String(attestation, Charsets.ISO_8859_1).contains("none"))
+
+    // Chrome rejects the response when one of these is missing.
+    assertEquals(-7, response.getInt("publicKeyAlgorithm"))
+    val authData = PasskeyCrypto.base64UrlDecode(response.getString("authenticatorData"))
+    assertTrue(String(attestation, Charsets.ISO_8859_1).endsWith(String(authData, Charsets.ISO_8859_1)))
+    val key = java.security.KeyFactory.getInstance("EC").generatePublic(
+      java.security.spec.X509EncodedKeySpec(PasskeyCrypto.base64UrlDecode(response.getString("publicKey")))
+    ) as java.security.interfaces.ECPublicKey
+    val x = java.math.BigInteger(1, PasskeyCrypto.base64UrlDecode(credential.publicKeyX))
+    assertEquals(x, key.w.affineX)
   }
 
   @Test

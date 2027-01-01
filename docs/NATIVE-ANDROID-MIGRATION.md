@@ -1,8 +1,8 @@
 # Moving the mobile app from React Native to native Android
 
 **Status:** cut over in version 2.0.0. React Native, iOS and web are removed, and
-the native app is the Android project in `android/`. **Phase 3, upgrading a real
-phone from version 1, has not been done. Do it before publishing 2.0.0.** The rest
+the native app is the Android project in `android/`. **Phase 3 passed on
+an emulator, not yet on a real phone** (see phase 3 for what that leaves). The rest
 of this document is the plan as written before the cutover, so its `lib/`, `app/`
 and `native-android/` paths are in git history, not in the tree.
 **Goal:** a smaller install and faster startup and unlock on Android.
@@ -276,6 +276,25 @@ Deliberate differences from the React Native app:
   the server copy replace them.
 
 ### Phase 3: upgrade testing
+
+**Result, 1 January 2027: passed on an Android 16 emulator.** 1.0.4 was installed,
+filled and synced over HTTPS, then 2.0.0 was installed over it. Both were release
+builds signed with the repository's public debug key.
+
+- Kept: all items, groups, favourites, TOTP, a passkey, an unknown future field,
+  an edit made offline and not yet synced, the server session, the fingerprint
+  unlock key, and the selected autofill service.
+- Worked afterwards: sync both ways, master password (right and wrong), filling
+  and saving in Chrome while locked, signing in with the old passkey, creating
+  and using a new one, and a restart. Nothing crashed.
+- Found and fixed: Chrome rejected every newly created passkey, because the reply
+  lacked `publicKeyAlgorithm`, `publicKey` and `authenticatorData`. Version 1 has
+  the same gap. Each failed attempt leaves an unusable entry in the vault.
+
+Not covered: a real phone's security chip and fingerprint sensor, manufacturer
+changes to Android, the real release signing key, upgrading from 1.0.8 itself (its
+storage code is the same as 1.0.4's), Android versions other than 16, and data
+left by the older authenticator database.
 
 Install real 1.0.4 builds, populate them, then upgrade to the native build:
 
