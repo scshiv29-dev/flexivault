@@ -440,7 +440,8 @@ function bitwardenJsonItem(
   const type = Number(item.type ?? 1);
   const name = stringValue(item.name).trim();
   const notes = stringValue(item.notes).trim();
-  const folderId = stringValue(item.folderId);
+  const collectionIds = Array.isArray(item.collectionIds) ? item.collectionIds : [];
+  const folderId = stringValue(item.folderId ?? collectionIds[0]);
   const folder = folderNames.get(folderId) || stringValue(item.folder).trim();
   const favorite = Boolean(item.favorite);
 
@@ -477,20 +478,25 @@ function bitwardenJsonItem(
 
   if (type === 4) {
     const identity = nestedRecord(item.identity);
+    const joined = (separator: string, ...keys: string[]) =>
+      keys.map((key) => stringValue(identity[key]).trim()).filter(Boolean).join(separator);
+    const fullName =
+      stringValue(identity.fullName).trim() ||
+      joined(" ", "title", "firstName", "middleName", "lastName");
     return {
       type: "identity",
-      name: name || stringValue(identity.fullName) || "Imported identity",
+      name: name || fullName || "Imported identity",
       notes,
       folder: folder || undefined,
       favorite,
       urls: [],
       identity: {
-        fullName: stringValue(identity.fullName) || undefined,
+        fullName: fullName || undefined,
         email: stringValue(identity.email) || undefined,
         phone: stringValue(identity.phone) || undefined,
-        address: [identity.address1, identity.address2, identity.address3]
-          .filter(Boolean)
-          .join(", ") || undefined,
+        address:
+          joined(", ", "address1", "address2", "address3", "city", "state", "postalCode", "country") ||
+          undefined,
         company: stringValue(identity.company) || undefined,
         passport: stringValue(identity.passportNumber) || undefined,
       },
@@ -560,6 +566,11 @@ export function importJson(text: string): ImportPreview {
   let format: ImportFormat = "generic-json";
 
   const root = nestedRecord(parsed);
+  if (root.encrypted === true) {
+    throw new Error(
+      "This Bitwarden export is encrypted. Export again with the unencrypted .json format."
+    );
+  }
   const rawItems = Array.isArray(parsed)
     ? parsed
     : Array.isArray(root.items)
@@ -571,10 +582,14 @@ export function importJson(text: string): ImportPreview {
   }
 
   let folderNames = new Map<string, string>();
-  if (Array.isArray(root.folders)) {
+  // Personal exports list folders; organisation exports list collections.
+  const groups = [root.folders, root.collections].find((value) => Array.isArray(value)) as
+    | unknown[]
+    | undefined;
+  if (groups) {
     format = "bitwarden-json";
     folderNames = new Map(
-      root.folders
+      groups
         .map((entry) => nestedRecord(entry))
         .filter((entry) => entry.id != null && entry.name != null)
         .map((entry) => [stringValue(entry.id), stringValue(entry.name)])

@@ -240,7 +240,10 @@ function validateItems(items, maxItems) {
     if (!ENVELOPE_RE.test(item.data)) {
       throw new HttpError(400, "Vault items must be encrypted by the client", "invalid_item");
     }
-    return { id, data: item.data };
+    // Clients merge rows by the time of each edit, so keep the time they sent.
+    const updatedAt =
+      Number.isSafeInteger(item.updatedAt) && item.updatedAt > 0 ? item.updatedAt : null;
+    return { id, data: item.data, updatedAt };
   });
 }
 
@@ -311,7 +314,15 @@ export function createApp(overrides = {}) {
    */
   function isLocalRequest(req, ip) {
     if (!config.trustProxy && req.headers["x-forwarded-for"]) return false;
-    return isLocalAddress(ip);
+    if (!isLocalAddress(ip)) return false;
+    if (!config.trustProxy) return true;
+    // A proxy that appends to X-Forwarded-For instead of overwriting it leaves
+    // client-supplied entries in front, so every hop has to be local.
+    return String(req.headers["x-forwarded-for"] ?? "")
+      .split(",")
+      .map((hop) => hop.trim())
+      .filter(Boolean)
+      .every(isLocalAddress);
   }
 
   function invitesPossible(rules) {
@@ -489,7 +500,13 @@ export function createApp(overrides = {}) {
 
     if (method === "GET" && pathname.startsWith("/api/invites/")) {
       rateLimit(`invite-lookup:${ip}`, 60, 15 * 60 * 1000);
-      const invite = findInvite(decodeURIComponent(pathname.slice("/api/invites/".length)));
+      let inviteToken = "";
+      try {
+        inviteToken = decodeURIComponent(pathname.slice("/api/invites/".length));
+      } catch {
+        // Malformed escapes cannot name an invite; answer 404 below.
+      }
+      const invite = findInvite(inviteToken);
       if (!invite) {
         throw new HttpError(404, "This invite link is invalid, used or expired", "invite_invalid");
       }
@@ -881,29 +898,37 @@ export function createApp(overrides = {}) {
       }
       const items = validateItems(body.items, config.maxItems);
 
-      if (!body.force && baseRevision !== user.revision) {
-        throw new HttpError(409, "Vault changed on another device", "revision_mismatch", {
-          revision: user.revision,
-          items: itemList(db, user.id),
-          updatedAt: user.updated_at,
-        });
-      }
-
+      let revision;
       db.exec("BEGIN IMMEDIATE");
       try {
+        // Another push may have landed while this body was still uploading, so
+        // compare against the current revision, not the one read at sign-in.
+        const current = db
+          .prepare("SELECT revision, updated_at FROM users WHERE id = ?")
+          .get(user.id);
+        if (!current) throw new HttpError(401, "Authentication required", "unauthorized");
+        if (!body.force && baseRevision !== current.revision) {
+          throw new HttpError(409, "Vault changed on another device", "revision_mismatch", {
+            revision: current.revision,
+            items: itemList(db, user.id),
+            updatedAt: current.updated_at,
+          });
+        }
         db.prepare("DELETE FROM vault_items WHERE user_id = ?").run(user.id);
         const insert = db.prepare(
           "INSERT INTO vault_items (user_id, item_id, data, updated_at) VALUES (?, ?, ?, ?)"
         );
         const now = Date.now();
-        for (const item of items) insert.run(user.id, item.id, item.data, now);
+        for (const item of items) {
+          insert.run(user.id, item.id, item.data, item.updatedAt ?? now);
+        }
+        revision = markRevision(user.id);
         db.exec("COMMIT");
       } catch (error) {
         db.exec("ROLLBACK");
         throw error;
       }
 
-      const revision = markRevision(user.id);
       json(res, 200, { revision, itemCount: items.length, updatedAt: Date.now() });
       return;
     }

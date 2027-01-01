@@ -140,6 +140,72 @@ describe("password import", () => {
     expect(preview.drafts[1].card?.expiry).toBe("12/2029");
   });
 
+  it("imports Bitwarden identity names and full addresses", () => {
+    const preview = importJson(
+      JSON.stringify({
+        encrypted: false,
+        folders: [],
+        items: [
+          {
+            type: 4,
+            name: "Me",
+            identity: {
+              title: "Ms",
+              firstName: "Ada",
+              middleName: "King",
+              lastName: "Lovelace",
+              address1: "12 St James's Square",
+              address2: null,
+              city: "London",
+              state: null,
+              postalCode: "SW1Y 4LB",
+              country: "GB",
+            },
+          },
+        ],
+      })
+    );
+    expect(preview.drafts[0].identity?.fullName).toBe("Ms Ada King Lovelace");
+    expect(preview.drafts[0].identity?.address).toBe(
+      "12 St James's Square, London, SW1Y 4LB, GB"
+    );
+  });
+
+  it("recognises Bitwarden organisation exports, which have collections", () => {
+    const preview = importJson(
+      JSON.stringify({
+        encrypted: false,
+        collections: [{ id: "c1", name: "Finance" }],
+        items: [
+          {
+            type: 3,
+            name: "Company card",
+            collectionIds: ["c1"],
+            card: { number: "4111111111111111", expMonth: "1", expYear: "2030" },
+          },
+        ],
+      })
+    );
+    expect(preview.format).toBe("bitwarden-json");
+    expect(preview.drafts[0].folder).toBe("Finance");
+    expect(preview.drafts[0].card?.number).toBe("4111111111111111");
+  });
+
+  it("rejects encrypted Bitwarden exports with a clear message", () => {
+    const encrypted = JSON.stringify({
+      encrypted: true,
+      folders: [],
+      items: [{ type: 1, name: "2.abc|def|ghi", login: {} }],
+    });
+    const passwordProtected = JSON.stringify({
+      encrypted: true,
+      passwordProtected: true,
+      data: "2.abc|def|ghi",
+    });
+    expect(() => importJson(encrypted)).toThrow(/encrypted/i);
+    expect(() => importJson(passwordProtected)).toThrow(/encrypted/i);
+  });
+
   it("accepts generic JSON arrays and dispatches by extension", () => {
     const preview = importPasswords(
       "passwords.json",

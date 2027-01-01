@@ -1,6 +1,7 @@
 # Moving the mobile app from React Native to native Android
 
-**Status:** proposed. The app is still Expo SDK 57 / React Native 0.86.3.
+**Status:** phases 1 and 2 built, phase 3 (upgrade testing on a phone) not started. The shipped app is still Expo SDK 57 / React
+Native 0.86.3; the Kotlin version is being built beside it in `native-android/`.
 **Goal:** a smaller install and faster startup and unlock on Android.
 **Baseline build:** `dist/FlexiVault-1.0.4-test.apk`, version 1.0.4 (`versionCode` 5).
 
@@ -167,7 +168,11 @@ An update that breaks any of these can lock users out of their vaults.
 | Entry points | `flexivault://` scheme, autofill and credential provider declarations | `AndroidManifest.xml` |
 | Backup rules | `@xml/secure_store_backup_rules` and `secure_store_data_extraction_rules` come from `expo-secure-store`; add equivalents when it is removed | `AndroidManifest.xml` |
 
-**Secrets need a one-time migration.** Port the `expo-secure-store` read path,
+**Secrets may not need a migration.** Reading the `expo-secure-store` source shows
+one AES-GCM Keystore key (alias `AES/GCM/NoPadding:key_v1:keystoreUnauthenticated`)
+and JSON entries in the `SecureStore` preferences file. The Kotlin app can keep
+reading and writing that format, which also keeps rollback simple. This is still
+unproven on a device. If it does not hold, fall back to a one-time migration: port the `expo-secure-store` read path,
 including its `AESEncryptor` and `HybridAESEncryptor` schemes, and re-wrap values
 into a native store on first launch. If a value cannot be read, fail safely: ask
 the user to sign in again for the token, and to re-enable biometrics after a
@@ -226,12 +231,47 @@ derivation, auth hash, TOTP/HOTP, `otpauth://` parsing and importer output, and
 run them against Kotlin in `testDebugUnitTest`. Port the eight existing Jest suites.
 Test that the extension can decrypt Kotlin output, and the reverse.
 
+**Progress: built.** `native-android/core` is a plain JVM module holding encryption,
+key derivation, codes, `otpauth://` and connect links, importers, sync and merging,
+the server client, search, groups, the security report, the generator, the vault's
+state and locking, and the queued autofill saves and passkeys.
+
+- `lib/vault/__tests__/native-vectors.test.ts` generates the shared vectors, and
+  both test suites must match them.
+- `node scripts/test-native-server.mjs` runs the Kotlin tests, including sync and
+  2FA against a temporary real server.
+- `node scripts/check-native-envelopes.mjs` opens Kotlin output with the
+  extension's crypto.
+
 ### Phase 2: Compose UI
 
 Build with a separate debug `applicationId` so it installs next to the current
 app. Order: unlock and create vault, vault list and item view, codes, edit and
 new item, scan, import, groups, security, settings and 2FA. Replicate the theme
 from `lib/theme.tsx`, and add an R8-on size check to CI that fails over budget.
+
+**Progress: built, not yet run on a phone.** `native-android/app` is a debug app
+(`com.shivamchaudhary.flexiauth.native.debug`, "FlexiVault Native") that installs
+beside the current one with its own empty vault. Until cutover it compiles the
+autofill, passkey and icon sources from `android/`, so there is one copy.
+
+- `.\gradlew.bat :app:assembleDebug` in `native-android` builds it.
+- `.\gradlew.bat :app:testDebugUnitTest` reads databases and secrets in the React
+  Native app's format, drives the real activity, and draws every screen in light,
+  dark and large text to `app/build/screens`.
+- The R8 release APK is about 2.5 MiB. Its only native library is Compose's
+  small `libandroidx.graphics.path.so`. CI fails above 15 MiB.
+
+Still to prove on a phone: the Android Keystore, biometric prompts, the camera
+scanner, system autofill and passkeys, and everything in phase 3.
+
+Deliberate differences from the React Native app:
+
+- Editing a login keeps its second and later websites; the current app drops them.
+- "Use this password" in the generator keeps the password shown; the current app
+  replaces it with a new one at that moment.
+- Signing in to another account merges with this device's items instead of letting
+  the server copy replace them.
 
 ### Phase 3: upgrade testing
 

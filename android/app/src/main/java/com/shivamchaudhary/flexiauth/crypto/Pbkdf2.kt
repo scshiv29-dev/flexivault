@@ -7,7 +7,7 @@ import javax.crypto.spec.SecretKeySpec
  * Pure PBKDF2-HMAC-SHA256. Kept separate from the React Native module so the
  * vector used by the vault can be unit-tested on the JVM.
  */
-internal object Pbkdf2 {
+object Pbkdf2 {
   fun derive(
     password: ByteArray,
     salt: ByteArray,

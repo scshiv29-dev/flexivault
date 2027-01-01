@@ -1,0 +1,5 @@
+<resources>
+  <string name="app_name">FlexiVault Native</string>
+  <string name="autofill_service_label">FlexiVault Native autofill</string>
+  <string name="passkey_service_label">FlexiVault Native passkeys</string>
+</resources>

@@ -1,0 +1,1464 @@
+{
+  "key": "AAcOFRwjKjE4P0ZNVFtiaXB3foWMk5qhqK+2vcTL0tk=",
+  "envelopes": [
+    {
+      "item": {
+        "id": "item-login-1",
+        "type": "login",
+        "name": "Zoë / 東京 🔐",
+        "username": "zoe@example.com",
+        "password": "p\"\\/\n\t<&> ",
+        "urls": [
+          "https://example.com/login?a=1"
+        ],
+        "androidPackages": [
+          "com.example.app"
+        ],
+        "totp": {
+          "secret": "JBSWY3DPEHPK3PXP",
+          "algorithm": "SHA256",
+          "digits": 8,
+          "period": 60,
+          "issuer": "Ex",
+          "label": "zoe"
+        },
+        "passkey": {
+          "credentialId": "abc_-",
+          "rpId": "example.com",
+          "signCount": 2,
+          "createdAt": 1700000000000
+        },
+        "futureField": {
+          "nested": [
+            1,
+            null,
+            "x"
+          ]
+        },
+        "favorite": true,
+        "createdAt": 1700000000000,
+        "updatedAt": 1700000000123,
+        "deletedAt": null
+      },
+      "envelope": "v1.V7YURJvuOaiBRM+C.qT2mVgUq9UHwbkpaslOry6EJDlNPfYFGQjIiiGE8kg39C0FXj0BEw64SDT52D6u0dN3aoMnclacPNptODeDHZ5UCwNb3A8yKqvnYtjpujtfjxRYxpbUv45fO/CQcx4XIfdfQXbX9vVN290ahWT1fKfHKAwFj/R+hvhJbOz5gVD7XpcRY2Mz6MpFiBLnTzQWRJSASGC96jQkRXwESJAZEd3+dStmUXl0ag0WYUAx3Arvts0q06umveeVURsxj+M6VtVwutLi0eCXWmo9g9DaSik+ljczrMh3HWcR2cqIB+1v7wXb8gSUdgEX0b7nQtvqHHDKOkVIYeqb5wrJ2Jf0hlrTabOlIXQmRxl5uvEC75OqV5wCjS7/o5trCp9oZ/hPWqddcB5uLeiPbO89y2eIqzPmOKUAszopZlc/talO04UZUoUoFCJIvy9T00fE7rZqRNAbQQgNp+VvdKXy/P5iGgkBHZb7/hrdu5QqB8e2kOP8pC46oZfczUxXvNZiWR9P/8+Q9V7JH3gLxJAaOSzYLbbMK6LTW/YF2o0DZUofEvUbyXoYkNtKytOdlhGFOd+adFK7JDDXB6ds6R8wmohCXUyPA4urc637MqXvj2CLerxkUgmPoxQfYDXeXOr5pAC4kq9WGelwTbK6qSVKSanoMSyDF52QMR4Z2NrwrWcXPDU0JRv7Dn71fbs9XmC9Qr09mJ+lC9YNhALMS3UIK3v9o/4IS"
+    },
+    {
+      "item": {
+        "id": "item-card-1",
+        "type": "card",
+        "name": "Card",
+        "urls": [],
+        "notes": "",
+        "card": {
+          "number": "4111111111111111",
+          "expiry": "12/2029"
+        },
+        "createdAt": 1,
+        "updatedAt": 2,
+        "deletedAt": 3
+      },
+      "envelope": "v1.kEvtafKKV6lez36b.H2Pd8GajgbD15lgUh2NmmzYN6LSAsyDP3cCWH3mDWFG8d2IDHjvRJrtuk6QV5dMrebast+CSkeHc+sArwGCMp4UMBwN+pfWsDZdKRX2V34UKVQRHMNcjacfobx6Y46C8YZjiyGdrrPVD+JJM4h9q8xuMMRbbFkMPnZwM/xyFQt1N7pbrKjgUQ6/haeD668/yfi+DMmsY+qaBwlLmGDZj7/pTMP6UO298AMQKVBNIrxih2lmYFjoC"
+    }
+  ],
+  "kdf": [
+    {
+      "password": "correct horse battery",
+      "salt": "AAECAwQFBgcICQoLDA0ODw==",
+      "iterations": 1000,
+      "encryptionKey": "AhaeZ02AwPxykuhhDI8XvhQN8GKvmqM+qF6qvs/98I0=",
+      "authHash": "qyEXq4MZDB7+2NdPGKh7LXr3vDd+F9za/JAo/Nwcu3k=",
+      "keyCheck": "+SdDqD4vyQnHjMe0tMJIaUAwMttqQVAvBo+4cQ4lOHg="
+    },
+    {
+      "password": "ﬁancé①Ａ🔐 pass",
+      "salt": "AAECAwQFBgcICQoLDA0ODw==",
+      "iterations": 1000,
+      "encryptionKey": "PLKlJK0Q5jcnFWFAI0xDgbGbDCBJr4CPkYjeonmoU08=",
+      "authHash": "BqUT3zoL7/lg2mSGyiXsYsDzK7hdAEQONFRHZC/wb5I=",
+      "keyCheck": "RgldrTBOyEiT07ImJMnrNRZCfhWDhFOsXRdQo/zfAvk="
+    },
+    {
+      "password": "default-rounds-password",
+      "salt": "AAECAwQFBgcICQoLDA0ODw==",
+      "iterations": 210000,
+      "encryptionKey": "r9e52HSKJUOe6E1fiZpqCQijxXQFogm5Dti9EfFQKwo=",
+      "authHash": "ttu0haCdTXUZEM8bed6UzEF9Vfxsc0E9gSZt4JeTRVQ=",
+      "keyCheck": "6Pdj1Uyy7OFtCQ+cRw5awUPrfKo2LH1qkm9VydpSy1A="
+    }
+  ],
+  "totp": [
+    {
+      "secret": "JBSWY3DPEHPK3PXP",
+      "algorithm": "SHA1",
+      "digits": 6,
+      "period": 30,
+      "timestamp": 0,
+      "code": "282760"
+    },
+    {
+      "secret": "JBSWY3DPEHPK3PXP",
+      "algorithm": "SHA1",
+      "digits": 6,
+      "period": 30,
+      "timestamp": 59000,
+      "code": "996554"
+    },
+    {
+      "secret": "JBSWY3DPEHPK3PXP",
+      "algorithm": "SHA1",
+      "digits": 6,
+      "period": 30,
+      "timestamp": 1700000000000,
+      "code": "324550"
+    },
+    {
+      "secret": "JBSWY3DPEHPK3PXP",
+      "algorithm": "SHA1",
+      "digits": 6,
+      "period": 30,
+      "timestamp": 20000000000000,
+      "code": "752434"
+    },
+    {
+      "secret": "JBSWY3DPEHPK3PXP",
+      "algorithm": "SHA1",
+      "digits": 8,
+      "period": 60,
+      "timestamp": 0,
+      "code": "63282760"
+    },
+    {
+      "secret": "JBSWY3DPEHPK3PXP",
+      "algorithm": "SHA1",
+      "digits": 8,
+      "period": 60,
+      "timestamp": 59000,
+      "code": "63282760"
+    },
+    {
+      "secret": "JBSWY3DPEHPK3PXP",
+      "algorithm": "SHA1",
+      "digits": 8,
+      "period": 60,
+      "timestamp": 1700000000000,
+      "code": "19508648"
+    },
+    {
+      "secret": "JBSWY3DPEHPK3PXP",
+      "algorithm": "SHA1",
+      "digits": 8,
+      "period": 60,
+      "timestamp": 20000000000000,
+      "code": "52173196"
+    },
+    {
+      "secret": "JBSWY3DPEHPK3PXP",
+      "algorithm": "SHA1",
+      "digits": 7,
+      "period": 45,
+      "timestamp": 0,
+      "code": "3282760"
+    },
+    {
+      "secret": "JBSWY3DPEHPK3PXP",
+      "algorithm": "SHA1",
+      "digits": 7,
+      "period": 45,
+      "timestamp": 59000,
+      "code": "1996554"
+    },
+    {
+      "secret": "JBSWY3DPEHPK3PXP",
+      "algorithm": "SHA1",
+      "digits": 7,
+      "period": 45,
+      "timestamp": 1700000000000,
+      "code": "7136523"
+    },
+    {
+      "secret": "JBSWY3DPEHPK3PXP",
+      "algorithm": "SHA1",
+      "digits": 7,
+      "period": 45,
+      "timestamp": 20000000000000,
+      "code": "8645183"
+    },
+    {
+      "secret": "JBSWY3DPEHPK3PXP",
+      "algorithm": "SHA256",
+      "digits": 6,
+      "period": 30,
+      "timestamp": 0,
+      "code": "023015"
+    },
+    {
+      "secret": "JBSWY3DPEHPK3PXP",
+      "algorithm": "SHA256",
+      "digits": 6,
+      "period": 30,
+      "timestamp": 59000,
+      "code": "344551"
+    },
+    {
+      "secret": "JBSWY3DPEHPK3PXP",
+      "algorithm": "SHA256",
+      "digits": 6,
+      "period": 30,
+      "timestamp": 1700000000000,
+      "code": "049486"
+    },
+    {
+      "secret": "JBSWY3DPEHPK3PXP",
+      "algorithm": "SHA256",
+      "digits": 6,
+      "period": 30,
+      "timestamp": 20000000000000,
+      "code": "325319"
+    },
+    {
+      "secret": "JBSWY3DPEHPK3PXP",
+      "algorithm": "SHA256",
+      "digits": 8,
+      "period": 60,
+      "timestamp": 0,
+      "code": "96023015"
+    },
+    {
+      "secret": "JBSWY3DPEHPK3PXP",
+      "algorithm": "SHA256",
+      "digits": 8,
+      "period": 60,
+      "timestamp": 59000,
+      "code": "96023015"
+    },
+    {
+      "secret": "JBSWY3DPEHPK3PXP",
+      "algorithm": "SHA256",
+      "digits": 8,
+      "period": 60,
+      "timestamp": 1700000000000,
+      "code": "71205722"
+    },
+    {
+      "secret": "JBSWY3DPEHPK3PXP",
+      "algorithm": "SHA256",
+      "digits": 8,
+      "period": 60,
+      "timestamp": 20000000000000,
+      "code": "24999434"
+    },
+    {
+      "secret": "JBSWY3DPEHPK3PXP",
+      "algorithm": "SHA256",
+      "digits": 7,
+      "period": 45,
+      "timestamp": 0,
+      "code": "6023015"
+    },
+    {
+      "secret": "JBSWY3DPEHPK3PXP",
+      "algorithm": "SHA256",
+      "digits": 7,
+      "period": 45,
+      "timestamp": 59000,
+      "code": "6344551"
+    },
+    {
+      "secret": "JBSWY3DPEHPK3PXP",
+      "algorithm": "SHA256",
+      "digits": 7,
+      "period": 45,
+      "timestamp": 1700000000000,
+      "code": "4158300"
+    },
+    {
+      "secret": "JBSWY3DPEHPK3PXP",
+      "algorithm": "SHA256",
+      "digits": 7,
+      "period": 45,
+      "timestamp": 20000000000000,
+      "code": "3933115"
+    },
+    {
+      "secret": "JBSWY3DPEHPK3PXP",
+      "algorithm": "SHA512",
+      "digits": 6,
+      "period": 30,
+      "timestamp": 0,
+      "code": "582788"
+    },
+    {
+      "secret": "JBSWY3DPEHPK3PXP",
+      "algorithm": "SHA512",
+      "digits": 6,
+      "period": 30,
+      "timestamp": 59000,
+      "code": "439887"
+    },
+    {
+      "secret": "JBSWY3DPEHPK3PXP",
+      "algorithm": "SHA512",
+      "digits": 6,
+      "period": 30,
+      "timestamp": 1700000000000,
+      "code": "045688"
+    },
+    {
+      "secret": "JBSWY3DPEHPK3PXP",
+      "algorithm": "SHA512",
+      "digits": 6,
+      "period": 30,
+      "timestamp": 20000000000000,
+      "code": "029402"
+    },
+    {
+      "secret": "JBSWY3DPEHPK3PXP",
+      "algorithm": "SHA512",
+      "digits": 8,
+      "period": 60,
+      "timestamp": 0,
+      "code": "46582788"
+    },
+    {
+      "secret": "JBSWY3DPEHPK3PXP",
+      "algorithm": "SHA512",
+      "digits": 8,
+      "period": 60,
+      "timestamp": 59000,
+      "code": "46582788"
+    },
+    {
+      "secret": "JBSWY3DPEHPK3PXP",
+      "algorithm": "SHA512",
+      "digits": 8,
+      "period": 60,
+      "timestamp": 1700000000000,
+      "code": "25721347"
+    },
+    {
+      "secret": "JBSWY3DPEHPK3PXP",
+      "algorithm": "SHA512",
+      "digits": 8,
+      "period": 60,
+      "timestamp": 20000000000000,
+      "code": "47640775"
+    },
+    {
+      "secret": "JBSWY3DPEHPK3PXP",
+      "algorithm": "SHA512",
+      "digits": 7,
+      "period": 45,
+      "timestamp": 0,
+      "code": "6582788"
+    },
+    {
+      "secret": "JBSWY3DPEHPK3PXP",
+      "algorithm": "SHA512",
+      "digits": 7,
+      "period": 45,
+      "timestamp": 59000,
+      "code": "1439887"
+    },
+    {
+      "secret": "JBSWY3DPEHPK3PXP",
+      "algorithm": "SHA512",
+      "digits": 7,
+      "period": 45,
+      "timestamp": 1700000000000,
+      "code": "3957458"
+    },
+    {
+      "secret": "JBSWY3DPEHPK3PXP",
+      "algorithm": "SHA512",
+      "digits": 7,
+      "period": 45,
+      "timestamp": 20000000000000,
+      "code": "0191686"
+    }
+  ],
+  "otpauth": [
+    {
+      "url": "otpauth://totp/ACME%20Co:john@email.com?secret=JBSWY3DPEHPK3PXP&issuer=ACME%20Co&algorithm=SHA256&digits=8&period=60",
+      "value": {
+        "secret": "JBSWY3DPEHPK3PXP",
+        "algorithm": "SHA256",
+        "digits": 8,
+        "period": 60,
+        "issuer": "ACME Co",
+        "label": "john@email.com"
+      }
+    },
+    {
+      "url": "otpauth://totp/Example:alice@example.com?secret=jbswy3dpehpk3pxp====",
+      "value": {
+        "secret": "JBSWY3DPEHPK3PXP",
+        "algorithm": "SHA1",
+        "digits": 6,
+        "period": 30,
+        "issuer": "Example",
+        "label": "alice@example.com"
+      }
+    },
+    {
+      "url": "otpauth://totp/alice+tag?secret=JBSWY3DPEHPK3PXP&issuer=My+Bank&digits=99&period=5",
+      "value": {
+        "secret": "JBSWY3DPEHPK3PXP",
+        "algorithm": "SHA1",
+        "digits": 6,
+        "period": 30,
+        "issuer": "My Bank",
+        "label": "alice tag"
+      }
+    },
+    {
+      "url": "otpauth://totp/?secret=JBSWY3DPEHPK3PXP",
+      "value": {
+        "secret": "JBSWY3DPEHPK3PXP",
+        "algorithm": "SHA1",
+        "digits": 6,
+        "period": 30,
+        "issuer": "",
+        "label": "Authenticator"
+      }
+    },
+    {
+      "url": "OTPAUTH://TOTP/A:B:C?secret=JBSWY3DPEHPK3PXP&algorithm=sha-512&period=45abc",
+      "value": {
+        "secret": "JBSWY3DPEHPK3PXP",
+        "algorithm": "SHA512",
+        "digits": 6,
+        "period": 45,
+        "issuer": "A",
+        "label": "B:C"
+      }
+    },
+    {
+      "url": "otpauth://hotp/x?secret=JBSWY3DPEHPK3PXP",
+      "error": "Only time-based (TOTP) authenticators are supported"
+    },
+    {
+      "url": "otpauth://totp/x?secret=not-base32!",
+      "error": "The secret is not valid base32"
+    },
+    {
+      "url": "otpauth://totp/x",
+      "error": "This QR code does not include a secret"
+    },
+    {
+      "url": "https://example.com",
+      "error": "Not an otpauth URL"
+    }
+  ],
+  "migration": {
+    "url": "otpauth-migration://offline?data=Ch4KBkhlbGxvIRIIQWNtZTpib2IaBEFjbWUgASgBMAI%3D",
+    "value": [
+      {
+        "secret": "JBSWY3DPEE",
+        "algorithm": "SHA1",
+        "digits": 6,
+        "period": 30,
+        "issuer": "Acme",
+        "label": "bob"
+      }
+    ]
+  },
+  "views": [
+    {
+      "item": {
+        "id": "item-login-1",
+        "type": "login",
+        "name": "Zoë / 東京 🔐",
+        "username": "zoe@example.com",
+        "password": "p\"\\/\n\t<&> ",
+        "urls": [
+          "https://example.com/login?a=1"
+        ],
+        "androidPackages": [
+          "com.example.app"
+        ],
+        "totp": {
+          "secret": "JBSWY3DPEHPK3PXP",
+          "algorithm": "SHA256",
+          "digits": 8,
+          "period": 60,
+          "issuer": "Ex",
+          "label": "zoe"
+        },
+        "passkey": {
+          "credentialId": "abc_-",
+          "rpId": "example.com",
+          "signCount": 2,
+          "createdAt": 1700000000000
+        },
+        "futureField": {
+          "nested": [
+            1,
+            null,
+            "x"
+          ]
+        },
+        "favorite": true,
+        "createdAt": 1700000000000,
+        "updatedAt": 1700000000123,
+        "deletedAt": null
+      },
+      "label": "Passkey + 2FA",
+      "subtitle": "zoe@example.com"
+    },
+    {
+      "item": {
+        "id": "item-card-1",
+        "type": "card",
+        "name": "Card",
+        "urls": [],
+        "notes": "",
+        "card": {
+          "number": "4111111111111111",
+          "expiry": "12/2029"
+        },
+        "createdAt": 1,
+        "updatedAt": 2,
+        "deletedAt": 3
+      },
+      "label": "Card",
+      "subtitle": "•••• 1111"
+    },
+    {
+      "item": {
+        "id": "v1",
+        "type": "login",
+        "name": "Émile",
+        "password": "abc",
+        "folder": " Work ",
+        "urls": [
+          "https://x.example/"
+        ],
+        "createdAt": 1,
+        "updatedAt": 1
+      },
+      "label": "Login",
+      "subtitle": "x.example"
+    },
+    {
+      "item": {
+        "id": "v2",
+        "type": "login",
+        "name": "B",
+        "password": "reused-Pass1",
+        "folder": "Work",
+        "createdAt": 1,
+        "updatedAt": 1
+      },
+      "label": "Login",
+      "subtitle": "Login"
+    },
+    {
+      "item": {
+        "id": "v3",
+        "type": "login",
+        "name": "C",
+        "password": "reused-Pass1",
+        "folder": "alpha",
+        "username": "cc",
+        "createdAt": 1,
+        "updatedAt": 9000000000000000
+      },
+      "label": "Login",
+      "subtitle": "cc"
+    },
+    {
+      "item": {
+        "id": "v4",
+        "type": "note",
+        "name": "N",
+        "notes": "  secret line\nmore",
+        "folder": "Beta",
+        "createdAt": 1,
+        "updatedAt": 1
+      },
+      "label": "Secure note",
+      "subtitle": "secret line"
+    },
+    {
+      "item": {
+        "id": "v5",
+        "type": "totp",
+        "name": "T",
+        "totp": {
+          "secret": "JBSWY3DPEHPK3PXP",
+          "algorithm": "SHA1",
+          "digits": 6,
+          "period": 30,
+          "issuer": "Iss"
+        },
+        "createdAt": 1,
+        "updatedAt": 1
+      },
+      "label": "Authenticator",
+      "subtitle": "Iss"
+    },
+    {
+      "item": {
+        "id": "v6",
+        "type": "identity",
+        "name": "Me",
+        "identity": {
+          "email": "me@example.com"
+        },
+        "createdAt": 1,
+        "updatedAt": 1
+      },
+      "label": "Identity",
+      "subtitle": "me@example.com"
+    },
+    {
+      "item": {
+        "id": "v7",
+        "type": "card",
+        "name": "Visa",
+        "card": {
+          "number": "4111 1111 1111 1234",
+          "brand": "Visa"
+        },
+        "favorite": true,
+        "createdAt": 1,
+        "updatedAt": 1
+      },
+      "label": "Card",
+      "subtitle": "Visa · •••• 1234"
+    }
+  ],
+  "filters": [
+    {
+      "category": "all",
+      "query": "",
+      "ids": [
+        "item-login-1",
+        "v1",
+        "v2",
+        "v3",
+        "v4",
+        "v5",
+        "v6",
+        "v7"
+      ]
+    },
+    {
+      "category": "all",
+      "query": " EXAMPLE ",
+      "ids": [
+        "item-login-1",
+        "v1",
+        "v6"
+      ]
+    },
+    {
+      "category": "all",
+      "query": "iss",
+      "ids": [
+        "v5"
+      ]
+    },
+    {
+      "category": "favorites",
+      "query": "",
+      "ids": [
+        "item-login-1",
+        "v7"
+      ]
+    },
+    {
+      "category": "favorites",
+      "query": " EXAMPLE ",
+      "ids": [
+        "item-login-1"
+      ]
+    },
+    {
+      "category": "favorites",
+      "query": "iss",
+      "ids": []
+    },
+    {
+      "category": "logins",
+      "query": "",
+      "ids": [
+        "item-login-1",
+        "v1",
+        "v2",
+        "v3"
+      ]
+    },
+    {
+      "category": "logins",
+      "query": " EXAMPLE ",
+      "ids": [
+        "item-login-1",
+        "v1"
+      ]
+    },
+    {
+      "category": "logins",
+      "query": "iss",
+      "ids": []
+    },
+    {
+      "category": "codes",
+      "query": "",
+      "ids": [
+        "item-login-1",
+        "v5"
+      ]
+    },
+    {
+      "category": "codes",
+      "query": " EXAMPLE ",
+      "ids": [
+        "item-login-1"
+      ]
+    },
+    {
+      "category": "codes",
+      "query": "iss",
+      "ids": [
+        "v5"
+      ]
+    },
+    {
+      "category": "cards",
+      "query": "",
+      "ids": [
+        "v7"
+      ]
+    },
+    {
+      "category": "cards",
+      "query": " EXAMPLE ",
+      "ids": []
+    },
+    {
+      "category": "cards",
+      "query": "iss",
+      "ids": []
+    },
+    {
+      "category": "notes",
+      "query": "",
+      "ids": [
+        "v4",
+        "v6"
+      ]
+    },
+    {
+      "category": "notes",
+      "query": " EXAMPLE ",
+      "ids": [
+        "v6"
+      ]
+    },
+    {
+      "category": "notes",
+      "query": "iss",
+      "ids": []
+    }
+  ],
+  "icons": [
+    "shield",
+    "credit-card",
+    "key",
+    "key",
+    "key",
+    "file-text",
+    "hash",
+    "user",
+    "credit-card"
+  ],
+  "alphabetical": [
+    {
+      "letter": "V",
+      "ids": [
+        "v7"
+      ]
+    },
+    {
+      "letter": "Z",
+      "ids": [
+        "item-login-1"
+      ]
+    },
+    {
+      "letter": "B",
+      "ids": [
+        "v2"
+      ]
+    },
+    {
+      "letter": "C",
+      "ids": [
+        "v3",
+        "item-card-1"
+      ]
+    },
+    {
+      "letter": "#",
+      "ids": [
+        "v1"
+      ]
+    },
+    {
+      "letter": "M",
+      "ids": [
+        "v6"
+      ]
+    },
+    {
+      "letter": "N",
+      "ids": [
+        "v4"
+      ]
+    },
+    {
+      "letter": "T",
+      "ids": [
+        "v5"
+      ]
+    }
+  ],
+  "queues": {
+    "now": 1800000000000,
+    "hosts": [
+      {
+        "url": "https://www.Example.com:8443/login?x=1#y",
+        "host": "example.com"
+      },
+      {
+        "url": "user:pass@host.example",
+        "host": "host.example"
+      },
+      {
+        "url": "http://[::1]:3000/a",
+        "host": "::1"
+      },
+      {
+        "url": "localhost:8080",
+        "host": "localhost"
+      },
+      {
+        "url": "example.com.",
+        "host": "example.com"
+      },
+      {
+        "url": "www.",
+        "host": "www"
+      },
+      {
+        "url": "has space.com",
+        "host": null
+      },
+      {
+        "url": "android-app://com.example",
+        "host": "com.example"
+      },
+      {
+        "url": "  ",
+        "host": null
+      }
+    ],
+    "packages": [
+      "com.a.b",
+      "com.c.d"
+    ],
+    "autofill": {
+      "version": 1,
+      "logins": [
+        {
+          "id": "item-login-1",
+          "name": "Zoë / 東京 🔐",
+          "username": "zoe@example.com",
+          "password": "p\"\\/\n\t<&> ",
+          "hosts": [
+            "example.com"
+          ],
+          "packages": [
+            "com.example.app"
+          ]
+        },
+        {
+          "id": "v1",
+          "name": "Émile",
+          "password": "abc",
+          "hosts": [
+            "x.example"
+          ],
+          "packages": []
+        },
+        {
+          "id": "v2",
+          "name": "B",
+          "password": "reused-Pass1",
+          "hosts": [],
+          "packages": []
+        },
+        {
+          "id": "v3",
+          "name": "C",
+          "username": "cc",
+          "password": "reused-Pass1",
+          "hosts": [],
+          "packages": []
+        },
+        {
+          "id": "existing-1",
+          "name": "Mine",
+          "username": "keep",
+          "password": "before",
+          "hosts": [
+            "old.example"
+          ],
+          "packages": [
+            "com.old.app"
+          ]
+        }
+      ]
+    },
+    "existing": {
+      "id": "existing-1",
+      "type": "login",
+      "name": "Mine",
+      "username": "keep",
+      "password": "before",
+      "notes": "keep me",
+      "folder": "Work",
+      "favorite": true,
+      "urls": [
+        "https://old.example"
+      ],
+      "androidPackages": [
+        "com.old.app"
+      ],
+      "totp": {
+        "secret": "JBSWY3DPEHPK3PXP",
+        "algorithm": "SHA1",
+        "digits": 6,
+        "period": 30
+      },
+      "createdAt": 1,
+      "updatedAt": 2,
+      "deletedAt": 3
+    },
+    "saves": "{\"version\":1,\"saves\":[{\"itemId\":\"existing-1\",\"name\":\" New name \",\"username\":\"\",\"password\":\" p w \",\"hosts\":[\"https://www.a.example/x\",\"intranet\",\"localhost\",\"a.example\"],\"packages\":[\"com.app.one\",\"bad\",\"com.app.one\"],\"createdAt\":5},{\"itemId\":\"created-01\",\"name\":\"Old\",\"username\":\"u\",\"password\":\"old\",\"hosts\":[],\"packages\":[],\"createdAt\":10},{\"itemId\":\"created-01\",\"name\":\"Newer\",\"username\":\" u2 \",\"password\":\"new\",\"hosts\":[\"b.example\"],\"packages\":[\"com.b.app\"],\"createdAt\":20},{\"itemId\":\"created-01\",\"name\":\"Stale\",\"password\":\"stale\",\"createdAt\":15},{\"itemId\":\"short\",\"name\":\"x\",\"password\":\"x\"},{\"itemId\":\"no-password\",\"name\":\"x\",\"password\":\"\"},{\"itemId\":\"no-name-1\",\"name\":\"  \",\"password\":\"x\"},\"junk\",null]}",
+    "mergedSaves": [
+      {
+        "id": "existing-1",
+        "type": "login",
+        "name": "New name",
+        "username": "keep",
+        "password": " p w ",
+        "notes": "keep me",
+        "folder": "Work",
+        "favorite": true,
+        "urls": [
+          "https://old.example",
+          "https://a.example",
+          "http://localhost"
+        ],
+        "androidPackages": [
+          "com.old.app",
+          "com.app.one"
+        ],
+        "totp": {
+          "secret": "JBSWY3DPEHPK3PXP",
+          "algorithm": "SHA1",
+          "digits": 6,
+          "period": 30
+        },
+        "createdAt": 1,
+        "updatedAt": 1800000000000
+      },
+      {
+        "id": "created-01",
+        "type": "login",
+        "name": "Newer",
+        "username": "u2",
+        "password": "new",
+        "urls": [
+          "https://b.example"
+        ],
+        "androidPackages": [
+          "com.b.app"
+        ],
+        "createdAt": 20,
+        "updatedAt": 1800000000000
+      }
+    ],
+    "passkeys": "{\"version\":1,\"credentials\":[{\"credentialId\":\"cred_-1==\",\"vaultItemId\":\"existing-1\",\"rpId\":\" Example.COM \",\"userHandle\":\"dXNlcg\",\"userName\":\"\",\"displayName\":\"\",\"privateKey\":\"AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\",\"publicKeyX\":\"AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\",\"publicKeyY\":\"AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=\",\"createdAt\":50,\"lastUsedAt\":60,\"signCount\":3,\"pending\":true},{\"credentialId\":\"cred2\",\"vaultItemId\":\"created-02\",\"rpId\":\"localhost\",\"userHandle\":\"dXNlcg\",\"userName\":\"ada\",\"displayName\":\"Ada\",\"privateKey\":\"AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\",\"publicKeyX\":\"AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\",\"publicKeyY\":\"AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=\",\"createdAt\":50,\"lastUsedAt\":0,\"signCount\":-1,\"pending\":true},{\"credentialId\":\"bad key!\",\"vaultItemId\":\"existing-1\",\"rpId\":\" Example.COM \",\"userHandle\":\"dXNlcg\",\"userName\":\"\",\"displayName\":\"\",\"privateKey\":\"AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\",\"publicKeyX\":\"AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\",\"publicKeyY\":\"AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=\",\"createdAt\":50,\"lastUsedAt\":60,\"signCount\":3,\"pending\":true},{\"credentialId\":\"c4\",\"vaultItemId\":\"existing-1\",\"rpId\":\" Example.COM \",\"userHandle\":\"dXNlcg\",\"userName\":\"\",\"displayName\":\"\",\"privateKey\":\"short\",\"publicKeyX\":\"AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\",\"publicKeyY\":\"AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=\",\"createdAt\":50,\"lastUsedAt\":60,\"signCount\":3,\"pending\":true},{\"credentialId\":\"c5\",\"vaultItemId\":\"existing-1\",\"rpId\":\"a..example\",\"userHandle\":\"dXNlcg\",\"userName\":\"\",\"displayName\":\"\",\"privateKey\":\"AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\",\"publicKeyX\":\"AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\",\"publicKeyY\":\"AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=\",\"createdAt\":50,\"lastUsedAt\":60,\"signCount\":3,\"pending\":true},{\"credentialId\":\"c6\",\"vaultItemId\":\"existing-1\",\"rpId\":\"nodots\",\"userHandle\":\"dXNlcg\",\"userName\":\"\",\"displayName\":\"\",\"privateKey\":\"AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\",\"publicKeyX\":\"AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\",\"publicKeyY\":\"AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=\",\"createdAt\":50,\"lastUsedAt\":60,\"signCount\":3,\"pending\":true},{\"credentialId\":\"c7\",\"vaultItemId\":\"!\",\"rpId\":\" Example.COM \",\"userHandle\":\"dXNlcg\",\"userName\":\"\",\"displayName\":\"\",\"privateKey\":\"AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\",\"publicKeyX\":\"AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\",\"publicKeyY\":\"AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=\",\"createdAt\":50,\"lastUsedAt\":60,\"signCount\":3,\"pending\":true},7]}",
+    "mergedPasskeys": [
+      {
+        "id": "existing-1",
+        "type": "login",
+        "name": "Mine",
+        "username": "keep",
+        "password": "before",
+        "notes": "keep me",
+        "folder": "Work",
+        "favorite": true,
+        "urls": [
+          "https://old.example",
+          "https://example.com"
+        ],
+        "androidPackages": [
+          "com.old.app"
+        ],
+        "totp": {
+          "secret": "JBSWY3DPEHPK3PXP",
+          "algorithm": "SHA1",
+          "digits": 6,
+          "period": 30
+        },
+        "createdAt": 1,
+        "updatedAt": 1800000000000,
+        "passkey": {
+          "credentialId": "cred_-1",
+          "rpId": "example.com",
+          "userHandle": "dXNlcg",
+          "userName": "example.com",
+          "displayName": "example.com",
+          "privateKey": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+          "publicKeyX": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+          "publicKeyY": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+          "createdAt": 50,
+          "lastUsedAt": 60,
+          "signCount": 3
+        }
+      },
+      {
+        "id": "created-02",
+        "type": "login",
+        "name": "Ada",
+        "username": "ada",
+        "urls": [
+          "http://localhost"
+        ],
+        "passkey": {
+          "credentialId": "cred2",
+          "rpId": "localhost",
+          "userHandle": "dXNlcg",
+          "userName": "ada",
+          "displayName": "Ada",
+          "privateKey": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+          "publicKeyX": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+          "publicKeyY": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+          "createdAt": 50,
+          "signCount": 0
+        },
+        "createdAt": 50,
+        "updatedAt": 1800000000000
+      }
+    ],
+    "passkeySync": {
+      "version": 1,
+      "credentials": [
+        {
+          "vaultItemId": "existing-1",
+          "credentialId": "cred_-1",
+          "rpId": "example.com",
+          "userHandle": "dXNlcg",
+          "userName": "keep",
+          "displayName": "Mine",
+          "privateKey": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+          "publicKeyX": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+          "publicKeyY": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+          "createdAt": 50,
+          "lastUsedAt": 60,
+          "signCount": 3,
+          "pending": false
+        },
+        {
+          "vaultItemId": "created-02",
+          "credentialId": "cred2",
+          "rpId": "localhost",
+          "userHandle": "dXNlcg",
+          "userName": "ada",
+          "displayName": "Ada",
+          "privateKey": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+          "publicKeyX": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+          "publicKeyY": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+          "createdAt": 50,
+          "signCount": 0,
+          "pending": false
+        }
+      ],
+      "deletedVaultItemIds": [
+        "deleted-01"
+      ]
+    }
+  },
+  "groups": [
+    {
+      "name": "Work",
+      "count": 2
+    },
+    {
+      "name": "alpha",
+      "count": 1
+    },
+    {
+      "name": "Beta",
+      "count": 1
+    }
+  ],
+  "security": {
+    "suggestions": [
+      "Replace 1 weak password with generated ones.",
+      "1 password is reused across accounts.",
+      "Add two-factor authentication to 3 logins.",
+      "Rotate 3 older passwords."
+    ],
+    "score": 52,
+    "label": "Needs attention",
+    "weak": [
+      "v1"
+    ],
+    "reused": [
+      [
+        "v2",
+        "v3"
+      ]
+    ],
+    "missing2fa": [
+      "v1",
+      "v2",
+      "v3"
+    ],
+    "stale": [
+      "item-login-1",
+      "v1",
+      "v2"
+    ]
+  },
+  "strength": [
+    {
+      "password": "",
+      "score": 0,
+      "label": "Very weak",
+      "percent": 0
+    },
+    {
+      "password": "abc",
+      "score": 0,
+      "label": "Very weak",
+      "percent": 13
+    },
+    {
+      "password": "Abcdef12",
+      "score": 1,
+      "label": "Weak",
+      "percent": 43
+    },
+    {
+      "password": "correct horse battery staple",
+      "score": 4,
+      "label": "Excellent",
+      "percent": 100
+    },
+    {
+      "password": "pässwörd",
+      "score": 1,
+      "label": "Weak",
+      "percent": 43
+    }
+  ],
+  "links": [
+    {
+      "link": "flexivault://connect?server=https%3A%2F%2Fvault.example.com%2F&email=Ada%40Example.com&invite=fv_abc",
+      "value": {
+        "server": "https://vault.example.com",
+        "email": "ada@example.com",
+        "invite": "fv_abc"
+      }
+    },
+    {
+      "link": "FLEXIVAULT://CONNECT/?server=http://10.0.0.2:8787",
+      "value": {
+        "server": "http://10.0.0.2:8787"
+      }
+    },
+    {
+      "link": "flexivault://other?server=https://x.example",
+      "value": null
+    },
+    {
+      "link": "flexivault://connect?server=ftp://x",
+      "value": null
+    },
+    {
+      "link": "https://vault.example.com/base/connect?invite=1",
+      "value": {
+        "server": "https://vault.example.com/base"
+      }
+    },
+    {
+      "link": "https://vault.example.com/",
+      "value": {
+        "server": "https://vault.example.com"
+      }
+    },
+    {
+      "link": "otpauth://totp/x",
+      "value": null
+    },
+    {
+      "link": "",
+      "value": null
+    }
+  ],
+  "builtLink": "flexivault://connect?server=https%3A%2F%2Fv.example&email=a%2Bb%40example.com&invite=fv_1",
+  "words": {
+    "count": 7776,
+    "first": "abacus",
+    "last": "zoom"
+  },
+  "imports": [
+    {
+      "filename": "bitwarden.csv",
+      "text": "folder,favorite,type,name,notes,fields,reprompt,login_uri,login_username,login_password,login_totp\r\nWork,1,login,\"GitHub, Inc.\",\"Line one\nLine two\",,0,https://github.com,octo,\"pa,ss\"\"word\",JBSWY3DPEHPK3PXP\r\nPersonal,0,note,Codes,\"one\ntwo\",,0,,,,\r\n,,login,Bad,,,0,https://bad.example,u,p,!!!\r\n,,,,,,,,,,",
+      "value": {
+        "format": "bitwarden-csv",
+        "drafts": [
+          {
+            "type": "login",
+            "name": "GitHub, Inc.",
+            "username": "octo",
+            "password": "pa,ss\"word",
+            "urls": [
+              "https://github.com"
+            ],
+            "notes": "Line one\nLine two",
+            "folder": "Work",
+            "favorite": true,
+            "totp": {
+              "secret": "JBSWY3DPEHPK3PXP",
+              "algorithm": "SHA1",
+              "digits": 6,
+              "period": 30,
+              "issuer": "GitHub, Inc.",
+              "label": "octo"
+            }
+          },
+          {
+            "type": "note",
+            "name": "Codes",
+            "urls": [],
+            "notes": "one\ntwo",
+            "folder": "Personal",
+            "favorite": false
+          },
+          {
+            "type": "login",
+            "name": "Bad",
+            "username": "u",
+            "password": "p",
+            "urls": [
+              "https://bad.example"
+            ],
+            "notes": "",
+            "favorite": false
+          }
+        ],
+        "warnings": [
+          "Row 4: the authenticator secret for “Bad” is not valid and was skipped."
+        ],
+        "skipped": 0,
+        "totalRows": 3
+      }
+    },
+    {
+      "filename": "semi.csv",
+      "text": "﻿sep=;\r\nTitle;URL;Username;Password;Notes;Group\r\nA;https://a.example;u;p;n;g",
+      "value": {
+        "format": "keepass-csv",
+        "drafts": [
+          {
+            "type": "login",
+            "name": "A",
+            "username": "u",
+            "password": "p",
+            "urls": [
+              "https://a.example"
+            ],
+            "notes": "n",
+            "folder": "g",
+            "favorite": false
+          }
+        ],
+        "warnings": [],
+        "skipped": 0,
+        "totalRows": 1
+      }
+    },
+    {
+      "filename": "tabs.csv",
+      "text": "card_number\tcard_holder\texpiry\tcvv\n4111\tAda\t12/29\t123",
+      "value": {
+        "format": "generic-csv",
+        "drafts": [
+          {
+            "type": "card",
+            "name": "Ada",
+            "urls": [],
+            "notes": "",
+            "favorite": false,
+            "card": {
+              "number": "4111",
+              "holder": "Ada",
+              "expiry": "12/29",
+              "cvv": "123"
+            }
+          }
+        ],
+        "warnings": [],
+        "skipped": 0,
+        "totalRows": 1
+      }
+    },
+    {
+      "filename": "otp.csv",
+      "text": "name,otp,digits,period,algorithm\nX,JBSWY3DPEHPK3PXP,9,5,sha-256\n",
+      "value": {
+        "format": "generic-csv",
+        "drafts": [],
+        "warnings": [],
+        "skipped": 1,
+        "totalRows": 1
+      }
+    },
+    {
+      "filename": "bitwarden.json",
+      "text": "{\"encrypted\":false,\"folders\":[{\"id\":\"f1\",\"name\":\"Work\"},{\"id\":null,\"name\":\"No Folder\"}],\"items\":[{\"type\":1,\"name\":\"Login\",\"folderId\":\"f1\",\"favorite\":true,\"notes\":null,\"login\":{\"username\":\"u\",\"password\":\"p\",\"uris\":[{\"uri\":\"https://a.example\"},{\"uri\":null}],\"totp\":\"JBSWY3DPEHPK3PXP\"}},{\"type\":2,\"name\":\"\",\"notes\":\"first\\nsecond\"},{\"type\":3,\"name\":\"Card\",\"card\":{\"cardholderName\":\"Ada\",\"number\":\"4111\",\"expMonth\":\"1\",\"expYear\":\"2030\",\"code\":\"9\"}},{\"type\":4,\"name\":\"\",\"identity\":{\"title\":\"Ms\",\"firstName\":\"Ada\",\"lastName\":\"Lovelace\",\"address1\":\"1 St\",\"city\":\"London\",\"postalCode\":\"N1\",\"country\":\"GB\",\"passportNumber\":\"P1\"}},null]}",
+      "value": {
+        "format": "bitwarden-json",
+        "drafts": [
+          {
+            "type": "login",
+            "name": "Login",
+            "username": "u",
+            "password": "p",
+            "urls": [
+              "https://a.example"
+            ],
+            "notes": "",
+            "folder": "Work",
+            "favorite": true,
+            "totp": {
+              "secret": "JBSWY3DPEHPK3PXP",
+              "algorithm": "SHA1",
+              "digits": 6,
+              "period": 30,
+              "issuer": "Login",
+              "label": "u"
+            }
+          },
+          {
+            "type": "note",
+            "name": "first",
+            "notes": "first\nsecond",
+            "favorite": false,
+            "urls": []
+          },
+          {
+            "type": "card",
+            "name": "Card",
+            "notes": "",
+            "favorite": false,
+            "urls": [],
+            "card": {
+              "number": "4111",
+              "holder": "Ada",
+              "expiry": "1/2030",
+              "cvv": "9"
+            }
+          },
+          {
+            "type": "identity",
+            "name": "Ms Ada Lovelace",
+            "notes": "",
+            "favorite": false,
+            "urls": [],
+            "identity": {
+              "fullName": "Ms Ada Lovelace",
+              "address": "1 St, London, N1, GB",
+              "passport": "P1"
+            }
+          }
+        ],
+        "warnings": [],
+        "skipped": 1,
+        "totalRows": 5
+      }
+    },
+    {
+      "filename": "org.json",
+      "text": "{\"collections\":[{\"id\":\"c\",\"name\":\"Team\"}],\"items\":[{\"type\":2,\"name\":\"N\",\"collectionIds\":[\"c\"]}]}",
+      "value": {
+        "format": "bitwarden-json",
+        "drafts": [
+          {
+            "type": "note",
+            "name": "N",
+            "notes": "",
+            "folder": "Team",
+            "favorite": false,
+            "urls": []
+          }
+        ],
+        "warnings": [],
+        "skipped": 0,
+        "totalRows": 1
+      }
+    },
+    {
+      "filename": "generic.json",
+      "text": "[{\"title\":\"Site\",\"url\":\"https://s.example\",\"username\":\"me\",\"password\":\"x\",\"favorite\":true},{\"name\":\"Nested\",\"login\":{\"username\":\"n\",\"password\":\"q\",\"uris\":[{\"uri\":\"https://n.example\"}]}},{\"unknown\":1}]",
+      "value": {
+        "format": "generic-json",
+        "drafts": [
+          {
+            "type": "login",
+            "name": "Site",
+            "username": "me",
+            "password": "x",
+            "urls": [
+              "https://s.example"
+            ],
+            "notes": "",
+            "favorite": true
+          },
+          {
+            "type": "login",
+            "name": "Nested",
+            "username": "n",
+            "password": "q",
+            "urls": [
+              "https://n.example"
+            ],
+            "notes": "",
+            "favorite": false
+          }
+        ],
+        "warnings": [],
+        "skipped": 1,
+        "totalRows": 3
+      }
+    },
+    {
+      "filename": "encrypted.json",
+      "text": "{\"encrypted\":true,\"items\":[]}",
+      "error": "This Bitwarden export is encrypted. Export again with the unencrypted .json format."
+    },
+    {
+      "filename": "broken.json",
+      "text": "{nope",
+      "error": "That file is not valid JSON."
+    }
+  ]
+}

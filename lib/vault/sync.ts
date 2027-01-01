@@ -34,6 +34,41 @@ export function decryptRemoteItems(
   });
 }
 
+interface SettleInput {
+  synced: VaultItem[];
+  mutationAtStart: number;
+  getMutation: () => number;
+  getItems: () => VaultItem[];
+  /** False once the vault locks, resets or changes key. */
+  isActive: () => boolean;
+  persist: (items: VaultItem[]) => Promise<void>;
+}
+
+export interface SettledSync {
+  items: VaultItem[];
+  mutated: boolean;
+  mutation: number;
+}
+
+/**
+ * Writes a sync result to disk without losing edits made meanwhile. Saving a
+ * large vault takes a while, so edits can land during the write as well as
+ * during the request: merge and write again until nothing changed. Returns
+ * null when the vault stopped being active, so the caller must not publish
+ * decrypted items.
+ */
+export async function settleSync(input: SettleInput): Promise<SettledSync | null> {
+  for (;;) {
+    if (!input.isActive()) return null;
+    const mutation = input.getMutation();
+    const mutated = mutation !== input.mutationAtStart;
+    const items = mutated ? mergeItems(input.synced, input.getItems()) : input.synced;
+    await input.persist(items);
+    if (!input.isActive()) return null;
+    if (input.getMutation() === mutation) return { items, mutated, mutation };
+  }
+}
+
 interface SyncInput {
   serverUrl: string;
   token: string;

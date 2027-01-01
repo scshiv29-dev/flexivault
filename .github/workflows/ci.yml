@@ -51,6 +51,71 @@ jobs:
           node scripts/build-firefox.mjs
           npx --yes web-ext@10.8.0 lint --source-dir dist/firefox --self-hosted
 
+  native-core:
+    name: Native Android vault core
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Test the Kotlin core against a real sync server
+        run: |
+          chmod +x native-android/gradlew
+          node scripts/test-native-server.mjs
+
+      - name: Check the extension can read Kotlin-encrypted items
+        run: node scripts/check-native-envelopes.mjs
+
+  native-app:
+    name: Native Android app
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@v4
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Test, lint and build
+        working-directory: native-android
+        run: |
+          chmod +x gradlew
+          ./gradlew :app:testDebugUnitTest :app:lintDebug :app:assembleDebug :app:assembleRelease
+
+      - name: Check the size budget
+        working-directory: native-android/app/build/outputs/apk/release
+        run: |
+          size=$(stat -c %s app-release-unsigned.apk)
+          echo "Release APK: $size bytes"
+          test "$size" -le $((15 * 1024 * 1024))
+
+      - name: Keep the screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: native-screens
+          path: native-android/app/build/screens
+
   android:
     name: Android debug build
     runs-on: ubuntu-latest

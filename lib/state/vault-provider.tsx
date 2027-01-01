@@ -61,7 +61,7 @@ import {
   keyCheck,
   newItemId,
 } from "@/lib/vault/crypto";
-import { mergeItems, syncVault } from "@/lib/vault/sync";
+import { settleSync, syncVault } from "@/lib/vault/sync";
 import { mergePendingAutofillSave } from "@/lib/vault/autofill-save";
 import { mergePendingPasskey } from "@/lib/vault/passkeys";
 import {
@@ -287,13 +287,22 @@ export function VaultProvider({ children }: { children: ReactNode }) {
           dirty: dirtyRef.current,
         });
 
-        const mutatedDuringSync = mutationRef.current !== mutationAtStart;
-        const merged = mutatedDuringSync
-          ? mergeItems(result.items, itemsRef.current)
-          : result.items;
+        const settled = await settleSync({
+          synced: result.items,
+          mutationAtStart,
+          getMutation: () => mutationRef.current,
+          getItems: () => itemsRef.current,
+          isActive: () => keyRef.current === encryptionKey,
+          persist: (items) => persistItems(items, encryptionKey),
+        });
+        // Locked or reset while syncing: keep decrypted items out of memory.
+        // The vault stays marked dirty, so the next unlock syncs again.
+        if (!settled) return;
 
-        await persistItems(merged, encryptionKey);
-        commitItems(merged);
+        const mutatedDuringSync = settled.mutated;
+        // Same tick as the last mutation check, so no edit can slip between.
+        commitItems(settled.items);
+        if (!mutatedDuringSync) dirtyRef.current = false;
 
         const active = sessionRef.current;
         if (active && active.token === currentSession.token) {
@@ -310,7 +319,8 @@ export function VaultProvider({ children }: { children: ReactNode }) {
           });
         }
 
-        if (!mutatedDuringSync) dirtyRef.current = false;
+        // An edit during the metadata write may have had its flag overwritten.
+        if (mutationRef.current !== settled.mutation) await setMeta(META.dirty, "1");
 
         const syncedAt = Date.now();
         setLastSyncedAt(syncedAt);
