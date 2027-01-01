@@ -26,16 +26,6 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: "22"
-          cache: npm
-
-      - name: Install JavaScript dependencies
-        run: npm ci
-
-      - name: Type-check the mobile app
-        run: npx tsc --noEmit
-
-      - name: Run mobile tests
-        run: npx jest --runInBand
 
       - name: Run server tests
         working-directory: server
@@ -44,6 +34,7 @@ jobs:
       - name: Check and test the browser extension
         working-directory: extension
         run: |
+          npm ci
           npm run check
           npm test
 
@@ -64,7 +55,6 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: "22"
-          cache: npm
 
       - name: Set up Java
         uses: actions/setup-java@v4
@@ -72,48 +62,30 @@ jobs:
           distribution: temurin
           java-version: "17"
 
-      - name: Set up the Android SDK
-        run: |
-          SDK_ROOT="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
-          echo "ANDROID_HOME=$SDK_ROOT" >> "$GITHUB_ENV"
-          echo "ANDROID_SDK_ROOT=$SDK_ROOT" >> "$GITHUB_ENV"
-          echo "$SDK_ROOT/cmdline-tools/latest/bin" >> "$GITHUB_PATH"
-          echo "$SDK_ROOT/platform-tools" >> "$GITHUB_PATH"
-          test -x "$SDK_ROOT/cmdline-tools/latest/bin/sdkmanager"
-          yes | "$SDK_ROOT/cmdline-tools/latest/bin/sdkmanager" --licenses >/dev/null || true
-          "$SDK_ROOT/cmdline-tools/latest/bin/sdkmanager" \
-            "platforms;android-36" \
-            "build-tools;36.0.0" \
-            "ndk;27.1.12297006" \
-            "cmake;3.22.1"
-
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
 
-      - name: Install JavaScript dependencies
-        run: npm ci
-
-      - name: Run Android unit tests
-        working-directory: android
+      - name: Read the app version
+        id: version
         run: |
-          chmod +x gradlew
-          ./gradlew --no-daemon :app:testDebugUnitTest
-
-      - name: Check the tag matches app.json
-        if: startsWith(github.ref, 'refs/tags/v')
-        run: |
-          VERSION=$(node -p "require('./app.json').expo.version")
-          if [[ "$GITHUB_REF_NAME" != "v${VERSION}" ]]; then
-            echo "::error::Tag ${GITHUB_REF_NAME} does not match app.json version ${VERSION}."
-            exit 1
-          fi
+          VERSION=$(sed -n 's/^[[:space:]]*versionName = "\([^"]*\)".*/\1/p' android/app/build.gradle.kts)
+          test -n "$VERSION"
+          echo "name=$VERSION" >> "$GITHUB_OUTPUT"
           # Obtainium compares the installed APK's versionName with the release
           # tag. If they differ, it reports an update that never goes away.
-          VERSION_NAME=$(sed -n 's/^[[:space:]]*versionName[[:space:]]*"\([^"]*\)".*/\1/p' android/app/build.gradle)
-          if [[ "$GITHUB_REF_NAME" != "v${VERSION_NAME}" ]]; then
-            echo "::error::Tag ${GITHUB_REF_NAME} does not match android/app/build.gradle versionName ${VERSION_NAME}."
+          if [[ "$GITHUB_REF" == refs/tags/v* && "$GITHUB_REF_NAME" != "v${VERSION}" ]]; then
+            echo "::error::Tag ${GITHUB_REF_NAME} does not match android/app/build.gradle.kts versionName ${VERSION}."
             exit 1
           fi
+
+      - name: Test the vault core against a real sync server
+        run: |
+          node scripts/test-android-core.mjs
+          node scripts/check-envelopes.mjs
+
+      - name: Test and lint the app
+        working-directory: android
+        run: ./gradlew --no-daemon :app:testDebugUnitTest :app:lintDebug
 
       - name: Require signing secrets for tagged releases
         if: startsWith(github.ref, 'refs/tags/v') && env.ANDROID_KEYSTORE_BASE64 == ''
@@ -134,48 +106,33 @@ jobs:
             printf 'keyPassword=%s\n' "$ANDROID_KEY_PASSWORD"
           } > android/keystore.properties
 
-      - name: Build the release APKs
+      - name: Build the release APK
         working-directory: android
-        run: |
-          chmod +x gradlew
-          ./gradlew --no-daemon :app:assembleRelease -PreactNativeArchitectures=arm64-v8a,armeabi-v7a
+        run: ./gradlew --no-daemon :app:assembleRelease
 
-      - name: Collect the APKs and checksums
-        id: package
+      - name: Collect the APK and checksum
         run: |
-          VERSION=$(node -p "require('./app.json').expo.version")
-          if [[ "${GITHUB_REF_TYPE}" == "tag" ]]; then
-            NAME="FlexiVault-${GITHUB_REF_NAME#v}"
-          else
-            NAME="FlexiVault-${VERSION}-${GITHUB_SHA::7}"
+          NAME="FlexiVault-${{ steps.version.outputs.name }}"
+          if [[ "${GITHUB_REF_TYPE}" != "tag" ]]; then
+            NAME="${NAME}-${GITHUB_SHA::7}"
           fi
-
+          OUT=android/app/build/outputs/apk/release
           mkdir -p dist
-          for ABI in arm64-v8a armeabi-v7a; do
-            APK="android/app/build/outputs/apk/release/app-${ABI}-release.apk"
-            if [[ ! -f "$APK" ]]; then
-              APK="android/app/build/outputs/apk/release/app-${ABI}-release-unsigned.apk"
-            fi
-            if [[ ! -f "$APK" ]]; then
-              echo "::error::No release APK was produced for ${ABI}."
-              exit 1
-            fi
+          if [[ "${ANDROID_KEYSTORE_BASE64}" != "" ]]; then
+            cp "$OUT/app-release.apk" "dist/${NAME}.apk"
+            APKSIGNER=$(find "${ANDROID_HOME:-/usr/local/lib/android/sdk}/build-tools" -type f -name apksigner | sort -V | tail -1)
+            "$APKSIGNER" verify --verbose --print-certs "dist/${NAME}.apk"
+          else
+            cp "$OUT/app-release-unsigned.apk" "dist/${NAME}.apk"
+          fi
+          (cd dist && sha256sum "${NAME}.apk" > "${NAME}.apk.sha256")
 
-            cp "$APK" "dist/${NAME}-${ABI}.apk"
-            (
-              cd dist
-              sha256sum "${NAME}-${ABI}.apk" > "${NAME}-${ABI}.apk.sha256"
-            )
-
-            if [[ "${ANDROID_KEYSTORE_BASE64}" != "" ]]; then
-              APKSIGNER=$(find "$ANDROID_HOME/build-tools" -type f -name apksigner | sort -V | tail -1)
-              if [[ -n "$APKSIGNER" ]]; then
-                "$APKSIGNER" verify --verbose "dist/${NAME}-${ABI}.apk"
-              fi
-            fi
-          done
-
-          echo "name=${NAME}" >> "$GITHUB_OUTPUT"
+      # Needed to read crash reports from the shrunken app.
+      - name: Keep the R8 mapping
+        uses: actions/upload-artifact@v4
+        with:
+          name: flexivault-r8-mapping
+          path: android/app/build/outputs/mapping/release/mapping.txt
 
       - name: Upload the release artifact
         uses: actions/upload-artifact@v4

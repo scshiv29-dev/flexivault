@@ -78,9 +78,7 @@ inside the runner from these secrets. Nothing is stored in the repository.
 
 Before a release, update:
 
-- `app.json` → `expo.version` and `expo.android.versionCode`
-- `android/app/build.gradle` → `versionName` and `versionCode` (the Android
-  project is checked in)
+- `android/app/build.gradle.kts` → `versionName` and `versionCode`
 
 `versionCode` must increase for every published APK. `versionName` is the
 human-readable version shown on the device.
@@ -97,28 +95,21 @@ cd android
 .\gradlew.bat --no-daemon :app:assembleRelease
 ```
 
-With a valid `android/keystore.properties`, the output is one APK per ABI:
+With a valid `android/keystore.properties`, the output is one APK for every phone:
 
 ```text
-android/app/build/outputs/apk/release/app-arm64-v8a-release.apk
-android/app/build/outputs/apk/release/app-armeabi-v7a-release.apk
+android/app/build/outputs/apk/release/app-release.apk
 ```
 
-Without signing material, Gradle produces
-`app-<abi>-release-unsigned.apk`, which Android will not install. That is useful
-for inspecting the package, not for distribution.
-
-Release builds have R8 enabled. To test one on an x86_64 emulator:
-
-```bash
-./gradlew :app:assembleRelease -PreactNativeArchitectures=x86_64 -Pflexivault.releaseAbis=x86_64
-```
+Without signing material, Gradle produces `app-release-unsigned.apk`, which
+Android will not install. That is useful for inspecting the package, not for
+distribution. Release builds are shrunk with R8.
 
 Verify the signature:
 
 ```powershell
 & "$env:ANDROID_HOME\build-tools\36.0.0\apksigner.bat" verify --print-certs `
-  android\app\build\outputs\apk\release\app-arm64-v8a-release.apk
+  android\app\build\outputs\apk\release\app-release.apk
 ```
 
 ## 5. GitHub Actions
@@ -127,12 +118,15 @@ Verify the signature:
 
 Runs on every push to `main` and on pull requests:
 
-- type-checks the app with `tsc`
-- runs the mobile, server and extension tests
+- runs the server and extension tests
+- tests the vault core against a real sync server, and that the extension can read
+  what the app encrypts
+- tests and lints the app, draws every screen (`android-screens` artifact) and
+  fails if the release APK is over 15 MiB
 - builds a debug APK and uploads `flexivault-debug-apk` as an Actions artifact
 
-This is the quickest installable build for device testing, but it is debug-signed
-and is not a public release.
+This is the quickest installable build for device testing, but it is debug-signed,
+installs beside the released app and is not a public release.
 
 ### Release — `.github/workflows/release.yml`
 
@@ -140,9 +134,9 @@ Runs when a tag matching `v*` is pushed, or manually from the Actions tab:
 
 1. verifies the source and tests
 2. materializes the signing keystore from repository secrets
-3. builds one release APK each for `arm64-v8a` and `armeabi-v7a`
-4. verifies the signatures and writes SHA-256 checksums
-5. creates or updates the GitHub Release and uploads the APKs + checksums
+3. builds the release APK, and keeps its R8 mapping as an Actions artifact
+4. verifies the signature and writes a SHA-256 checksum
+5. creates or updates the GitHub Release and uploads the APK + checksum
 6. packages the browser extension as
    `FlexiVault-Extension-<version>.zip` and attaches it to the same release
 7. builds and pushes the server image to GHCR
@@ -178,12 +172,15 @@ Coolify.
 ## 6. Cut a release
 
 ```powershell
-# 1. Update app.json and android/app/build.gradle versions first.
-npx tsc --noEmit
-npx jest --runInBand
-cd server
+# 1. Update the version in android/app/build.gradle.kts first.
+node scripts/test-android-core.mjs
+node scripts/check-envelopes.mjs
+cd android
+.\gradlew.bat :app:testDebugUnitTest :app:lintDebug
+cd ..\server
 npm test
 cd ..\extension
+npm ci
 npm run check
 npm test
 cd ..
@@ -198,10 +195,8 @@ git push origin v1.0.1
 
 Wait for the **Release** workflow. When it finishes:
 
-- **Releases** contains `FlexiVault-1.0.1-arm64-v8a.apk` (almost all current
-  phones), `FlexiVault-1.0.1-armeabi-v7a.apk` (older 32-bit phones), a `.sha256`
-  file for each, `FlexiVault-Extension-1.0.1.zip` and
-  `FlexiVault-Extension-1.0.1.zip.sha256`.
+- **Releases** contains `FlexiVault-1.0.1.apk`, its `.sha256` file,
+  `FlexiVault-Extension-1.0.1.zip` and `FlexiVault-Extension-1.0.1.zip.sha256`.
 - GHCR contains `latest`, `v1.0.1` and the commit tag for the server image.
 
 If the tag already exists, delete the remote tag and recreate it only after
@@ -225,13 +220,10 @@ Obtainium relies on these release rules. Keep them when changing the workflow:
   different key, so Obtainium cannot install it. Back up the release keystore.
 - **Tag matches `versionName`.** Obtainium compares the installed app's
   `versionName` (`1.0.5`) with the release tag after dropping the `v`
-  (`v1.0.5`). The release workflow fails if the tag, `app.json` and
-  `android/app/build.gradle` disagree.
-- **ABI in the APK file name.** Each release has one APK per ABI, so the asset
-  names keep `arm64-v8a` / `armeabi-v7a`. With **Attempt to filter APKs by CPU
-  architecture** turned on in the app's Obtainium settings, Obtainium picks the
-  right APK by itself. Without it, Obtainium asks which APK to install on every
-  update, and background updates do not run.
+  (`v1.0.5`). The release workflow fails if the tag and
+  `android/app/build.gradle.kts` disagree.
+- **One APK per release.** It runs on every phone, so Obtainium never has to ask
+  which one to install.
 - **Only app APKs end in `.apk`.** Checksums (`.apk.sha256`) and the extension
   zip are ignored, so do not attach other `.apk` files (such as a debug build)
   to a release.
@@ -361,9 +353,8 @@ docker buildx imagetools inspect \
 | Release workflow fails at “Require signing secrets” | Add all four Android signing secrets, then re-run the workflow. |
 | Release contains an unsigned APK | The keystore step was skipped. Do not distribute it; fix the secrets and rebuild. |
 | APK will not install over an older build | The signing keys differ. Uninstall the old app, or use the original keystore. |
-| Obtainium always shows an update for the installed version | The tag and the APK's `versionName` differ. Keep `app.json`, `build.gradle` and the tag in sync. |
-| Obtainium asks which APK to install | Turn on **Attempt to filter APKs by CPU architecture** for FlexiVault in Obtainium. |
-| `versionCode` already exists | Increment it in `app.json` and `android/app/build.gradle`, commit, and tag a new version. |
+| Obtainium always shows an update for the installed version | The tag and the APK's `versionName` differ. Keep `build.gradle.kts` and the tag in sync. |
+| `versionCode` already exists | Increment it in `android/app/build.gradle.kts`, commit, and tag a new version. |
 | GHCR pull is denied | The package is private. Make it public or add registry credentials in Coolify. |
 | Coolify still runs the old server | `FLEXIVAULT_IMAGE_TAG` points at the old tag, or `latest` was not re-pulled. Re-pull/redeploy. |
 | No release assets | The workflow ran manually instead of from a `v*` tag; manual runs only upload Actions artifacts. |

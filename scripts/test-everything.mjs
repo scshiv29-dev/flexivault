@@ -5,7 +5,6 @@
  * One command starts everything:
  *   - a local FlexiVault sync server with an isolated data directory
  *   - a seeded, end-to-end encrypted demo account and vault
- *   - the Metro dev server (Expo Go or a native development build)
  *   - the local autofill demo page
  *   - Chrome (or Edge) with the unpacked extension loaded
  *
@@ -16,8 +15,7 @@
  *   node scripts/test-everything.mjs
  *   node scripts/test-everything.mjs --check       # smoke-test, then exit
  *   node scripts/test-everything.mjs --fresh       # wipe test data and re-seed
- *   node scripts/test-everything.mjs --no-browser  # server + Expo only
- *   node scripts/test-everything.mjs --no-expo     # server + extension only
+ *   node scripts/test-everything.mjs --no-browser  # server only, for a phone
  *   node scripts/test-everything.mjs --help
  */
 
@@ -51,7 +49,6 @@ const SERVER_DIR = path.join(ROOT, "server");
 const SERVER_ENTRY = path.join(SERVER_DIR, "src", "index.js");
 const SERVER_DATA = path.join(DATA_DIR, "server-data");
 const EXTENSION_DIR = path.join(ROOT, "extension");
-const EXPO_BIN = path.join(ROOT, "node_modules", "expo", "bin", "cli");
 
 const DEMO_EMAIL = "demo@flexivault.test";
 const DEMO_PASSWORD = "flexivault-demo-2026";
@@ -77,7 +74,6 @@ const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 let state = null;
 let shutdownStarted = false;
 let serverChild = null;
-let expoChild = null;
 let browserChild = null;
 let demoServer = null;
 let cdpClient = null;
@@ -88,7 +84,6 @@ function parseArgs(argv) {
     check: false,
     fresh: false,
     browser: true,
-    expo: true,
     help: false,
     serverPort: null,
   };
@@ -106,9 +101,6 @@ function parseArgs(argv) {
         break;
       case "--no-browser":
         options.browser = false;
-        break;
-      case "--no-expo":
-        options.expo = false;
         break;
       case "--server-port": {
         const value = inlineValue ?? argv[index + 1];
@@ -146,7 +138,6 @@ Options:
   --fresh            Delete .manual-test/ (server data, state, browser profile).
   --server-port N    Prefer a specific server port (must be free).
   --no-browser       Do not launch Chrome/Edge or load the extension.
-  --no-expo          Do not start the Expo dev server.
   -h, --help         Show this help.
 
 Pass options directly to node: some npm versions consume flags such as --help
@@ -160,7 +151,7 @@ your normal browser profile. The demo credentials are printed at startup.
 function printBanner() {
   console.log("");
   console.log(bold(cyan("  FlexiVault · full-stack manual test")));
-  console.log(dim("  server + encrypted demo vault + Expo + browser extension"));
+  console.log(dim("  server + encrypted demo vault + browser extension"));
   console.log("");
 }
 
@@ -1280,7 +1271,7 @@ async function launchBrowser({ demoUrl, serverUrl }) {
 
   browserChild.on("exit", () => {
     if (!shutdownStarted) {
-      console.log(dim("\n  Chrome was closed; server and Expo are still running."));
+      console.log(dim("\n  Chrome was closed; the server is still running."));
     }
   });
 
@@ -1338,37 +1329,6 @@ async function launchBrowser({ demoUrl, serverUrl }) {
   return { executable, extensionId, profileDir, debugPort };
 }
 
-/* -------------------------------- expo --------------------------------- */
-
-function startExpo(port) {
-  if (!existsSync(EXPO_BIN)) {
-    throw new Error("Expo CLI was not found. Run `npm install` in the project root.");
-  }
-
-  const env = { ...process.env, BROWSER: "none", EXPO_NO_TELEMETRY: "1" };
-  delete env.CI;
-
-  const child = spawn(
-    process.execPath,
-    [EXPO_BIN, "start", "--lan", "--port", String(port)],
-    {
-      cwd: ROOT,
-      env,
-      stdio: "inherit",
-      windowsHide: false,
-    }
-  );
-
-  child.on("exit", (code) => {
-    if (shutdownStarted) return;
-    if (code && code !== 0) {
-      console.error(red(`\n[expo] exited with code ${code}.`));
-    }
-  });
-
-  return child;
-}
-
 /* ------------------------------- cleanup ------------------------------- */
 
 function killTree(child) {
@@ -1403,8 +1363,6 @@ async function shutdown(code = 0) {
 
   killTree(browserChild);
   browserChild = null;
-  killTree(expoChild);
-  expoChild = null;
   if (serverChild) {
     killTree(serverChild);
     serverChild = null;
@@ -1454,9 +1412,9 @@ function printInstructions({ serverUrl, mobileUrl, demoUrl, lanWarning, browserR
   console.log(`    Autofill page:    ${cyan(demoUrl)}`);
   if (lanWarning) console.log(yellow(`    ! ${lanWarning}`));
   console.log("");
-  console.log(bold("  1. Mobile (Expo Go or native development build)"));
-  console.log(`     Scan the QR code with Expo Go 57, or build once with \`npm run android\`.`);
-  console.log(`     SDK 57 is the current Expo Go target; both clients use this Metro server.`);
+  console.log(bold("  1. Android app"));
+  console.log(`     Install the debug app: in android/, run \`gradlew :app:installDebug\`.`);
+  console.log(`     It sits beside the released app and may use http:// servers.`);
   console.log(`     Tap "Sign in to a server" and enter the phone URL + demo account.`);
   console.log(`     The four seeded items should download. Check:`);
   console.log(`       • login with live TOTP and copy/reveal`);
@@ -1475,7 +1433,7 @@ function printInstructions({ serverUrl, mobileUrl, demoUrl, lanWarning, browserR
     dim("     It is reachable on your LAN for the phone; stop it when you finish testing.")
   );
   console.log("");
-  console.log(dim("  Ctrl+C stops the server, Expo and the test browser."));
+  console.log(dim("  Ctrl+C stops the server and the test browser."));
   console.log(dim("  Re-run with --fresh to wipe the test vault and browser profile."));
   console.log("");
 }
@@ -1497,11 +1455,10 @@ async function main() {
   for (const [label, target] of [
     ["server entry", SERVER_ENTRY],
     ["extension manifest", path.join(EXTENSION_DIR, "manifest.json")],
-    ["Expo CLI", EXPO_BIN],
   ]) {
     if (!existsSync(target)) {
       throw new Error(
-        `Missing ${label}: ${target}\nRun \`npm install\` in the project root first.`
+        `Missing ${label}: ${target}`
       );
     }
   }
@@ -1610,23 +1567,9 @@ async function main() {
     );
   }
 
-  let expo = null;
-  let expoPort = null;
-  if (options.expo) {
-    expoPort = await findFreePort(8081);
-  }
-
   let browser = null;
   if (options.browser) {
     browser = await launchBrowser({ demoUrl, serverUrl });
-  }
-
-  if (expoPort) {
-    console.log("");
-    expoChild = startExpo(expoPort);
-    console.log(dim(`  Starting Expo on port ${expoPort}…`));
-    await waitForPort(expoPort, "127.0.0.1", 90_000, () => expoChild, "Expo");
-    console.log(green(`  Expo dev server is listening on ${expoPort}.`));
   }
 
   if (options.check) {
@@ -1637,8 +1580,6 @@ async function main() {
     console.log("    ✓ demo login + TOTP page flow");
     if (browser) console.log(`    ✓ Chrome loaded extension ${browser.extensionId}`);
     else console.log(yellow("    - browser extension check skipped"));
-    if (expoPort) console.log(`    ✓ Expo dev server on port ${expoPort}`);
-    else console.log(yellow("    - Expo check skipped"));
     console.log("");
     await shutdown(0);
     return;
@@ -1652,15 +1593,7 @@ async function main() {
     browserReady: Boolean(browser),
   });
 
-  if (expoChild) {
-    const exitCode = await new Promise((resolve) => {
-      expoChild.once("exit", (code) => resolve(code ?? 0));
-    });
-    await shutdown(exitCode);
-    return;
-  }
-
-  // No Expo and not in check mode: keep the server + browser alive until Ctrl+C.
+  // Keep the server and browser alive until Ctrl+C.
   await new Promise(() => {});
 }
 

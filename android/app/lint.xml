@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<lint>
+    <!-- Older versions ignore the splash-screen attribute. -->
+    <!-- Android only starts these services and overlays on versions that have the API. -->
+    <issue id="NewApi">
+        <ignore regexp="[/\\](autofill|passkeys)[/\\]"/>
+        <ignore regexp="windowSplashScreenBehavior"/>
+    </issue>
+    <!-- The overlays cancel themselves; the manifest keeps onBackPressed working. -->
+    <issue id="MissingSuperCall"><ignore regexp="[/\\](autofill|passkeys)[/\\]"/></issue>
+    <issue id="GestureBackNavigation"><ignore regexp="[/\\](autofill|passkeys)[/\\]"/></issue>
+</lint>

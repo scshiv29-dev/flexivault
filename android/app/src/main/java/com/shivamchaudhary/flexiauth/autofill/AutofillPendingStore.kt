@@ -14,7 +14,7 @@ import javax.crypto.spec.GCMParameterSpec
 
 /**
  * Credentials confirmed in [AutofillSaveActivity] but not yet written to the
- * encrypted vault. The vault key only exists inside the React Native process,
+ * encrypted vault. The vault key only exists inside the app's process,
  * so the autofill service cannot update the vault directly. Instead it stores a
  * short-lived, Keystore-encrypted queue; the unlocked app imports it and clears
  * the queue after the encrypted rows are persisted.

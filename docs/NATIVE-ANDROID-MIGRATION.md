@@ -1,6 +1,10 @@
 # Moving the mobile app from React Native to native Android
 
-**Status:** proposed. The app is still Expo SDK 57 / React Native 0.86.3.
+**Status:** cut over in version 2.0.0. React Native, iOS and web are removed, and
+the native app is the Android project in `android/`. **Phase 3 passed on
+an emulator, not yet on a real phone** (see phase 3 for what that leaves). The rest
+of this document is the plan as written before the cutover, so its `lib/`, `app/`
+and `native-android/` paths are in git history, not in the tree.
 **Goal:** a smaller install and faster startup and unlock on Android.
 **Baseline build:** `dist/FlexiVault-1.0.4-test.apk`, version 1.0.4 (`versionCode` 5).
 
@@ -167,7 +171,11 @@ An update that breaks any of these can lock users out of their vaults.
 | Entry points | `flexivault://` scheme, autofill and credential provider declarations | `AndroidManifest.xml` |
 | Backup rules | `@xml/secure_store_backup_rules` and `secure_store_data_extraction_rules` come from `expo-secure-store`; add equivalents when it is removed | `AndroidManifest.xml` |
 
-**Secrets need a one-time migration.** Port the `expo-secure-store` read path,
+**Secrets may not need a migration.** Reading the `expo-secure-store` source shows
+one AES-GCM Keystore key (alias `AES/GCM/NoPadding:key_v1:keystoreUnauthenticated`)
+and JSON entries in the `SecureStore` preferences file. The Kotlin app can keep
+reading and writing that format, which also keeps rollback simple. This is still
+unproven on a device. If it does not hold, fall back to a one-time migration: port the `expo-secure-store` read path,
 including its `AESEncryptor` and `HybridAESEncryptor` schemes, and re-wrap values
 into a native store on first launch. If a value cannot be read, fail safely: ask
 the user to sign in again for the token, and to re-enable biometrics after a
@@ -226,6 +234,18 @@ derivation, auth hash, TOTP/HOTP, `otpauth://` parsing and importer output, and
 run them against Kotlin in `testDebugUnitTest`. Port the eight existing Jest suites.
 Test that the extension can decrypt Kotlin output, and the reverse.
 
+**Progress: built.** `native-android/core` is a plain JVM module holding encryption,
+key derivation, codes, `otpauth://` and connect links, importers, sync and merging,
+the server client, search, groups, the security report, the generator, the vault's
+state and locking, and the queued autofill saves and passkeys.
+
+- `vectors.json` in the core tests holds the TypeScript code's output. It is frozen:
+  the Kotlin code must keep matching it.
+- `node scripts/test-android-core.mjs` runs the Kotlin tests, including sync and
+  2FA against a temporary real server.
+- `node scripts/check-envelopes.mjs` opens Kotlin output with the
+  extension's crypto.
+
 ### Phase 2: Compose UI
 
 Build with a separate debug `applicationId` so it installs next to the current
@@ -233,7 +253,48 @@ app. Order: unlock and create vault, vault list and item view, codes, edit and
 new item, scan, import, groups, security, settings and 2FA. Replicate the theme
 from `lib/theme.tsx`, and add an R8-on size check to CI that fails over budget.
 
+**Progress: built, not yet run on a phone.** The debug app
+(`com.shivamchaudhary.flexiauth.debug`, "FlexiVault Debug") installs beside the
+released one with its own empty vault.
+
+- `.\gradlew.bat :app:assembleDebug` in `android` builds it.
+- `.\gradlew.bat :app:testDebugUnitTest` reads databases and secrets in the React
+  Native app's format, drives the real activity, and draws every screen in light,
+  dark and large text to `app/build/screens`.
+- The R8 release APK is about 2.5 MiB. Its only native library is Compose's
+  small `libandroidx.graphics.path.so`. CI fails above 15 MiB.
+
+Still to prove on a phone: the Android Keystore, biometric prompts, the camera
+scanner, system autofill and passkeys, and everything in phase 3.
+
+Deliberate differences from the React Native app:
+
+- Editing a login keeps its second and later websites; the current app drops them.
+- "Use this password" in the generator keeps the password shown; the current app
+  replaces it with a new one at that moment.
+- Signing in to another account merges with this device's items instead of letting
+  the server copy replace them.
+
 ### Phase 3: upgrade testing
+
+**Result, 1 January 2027: passed on an Android 16 emulator.** 1.0.4 was installed,
+filled and synced over HTTPS, then 2.0.0 was installed over it. Both were release
+builds signed with the repository's public debug key.
+
+- Kept: all items, groups, favourites, TOTP, a passkey, an unknown future field,
+  an edit made offline and not yet synced, the server session, the fingerprint
+  unlock key, and the selected autofill service.
+- Worked afterwards: sync both ways, master password (right and wrong), filling
+  and saving in Chrome while locked, signing in with the old passkey, creating
+  and using a new one, and a restart. Nothing crashed.
+- Found and fixed: Chrome rejected every newly created passkey, because the reply
+  lacked `publicKeyAlgorithm`, `publicKey` and `authenticatorData`. Version 1 has
+  the same gap. Each failed attempt leaves an unusable entry in the vault.
+
+Not covered: a real phone's security chip and fingerprint sensor, manufacturer
+changes to Android, the real release signing key, upgrading from 1.0.8 itself (its
+storage code is the same as 1.0.4's), Android versions other than 16, and data
+left by the older authenticator database.
 
 Install real 1.0.4 builds, populate them, then upgrade to the native build:
 
@@ -248,6 +309,8 @@ Install real 1.0.4 builds, populate them, then upgrade to the native build:
 Remove `node_modules`-based Gradle wiring, the React Native plugin, and the JS
 source tree. Update CI, `README.md`, `docs/AUTOFILL.md` and `docs/PUBLISHING.md`,
 then release as a new major version.
+
+**Done in 2.0.0.** The release is one signed APK for all phones.
 
 **Rollback:** Android blocks version downgrades, so rollback means shipping the
 last React Native code with a higher `versionCode`. This works because the
