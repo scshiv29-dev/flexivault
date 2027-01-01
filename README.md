@@ -255,7 +255,7 @@ cd android && ./gradlew :app:testDebugUnitTest :app:lintDebug
 cd server && npm test
 
 # Extension: static checks + content/background + popup E2E (real server)
-cd extension && npm run check && npm test
+cd extension && npm ci && npm run check && npm test
 ```
 
 The Android tests cover RFC 4226/6238 codes, compatibility with vaults and secrets

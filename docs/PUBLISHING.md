@@ -180,6 +180,7 @@ cd android
 cd ..\server
 npm test
 cd ..\extension
+npm ci
 npm run check
 npm test
 cd ..

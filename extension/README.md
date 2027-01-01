@@ -82,8 +82,8 @@ npm run icons   # regenerate the PNG icons
 ```
 
 `npm test` uses the real server from `../server`, the extension's own crypto,
-and jsdom. jsdom is available from the repository root's dev dependencies
-(`npm install` at the root); the extension itself has no runtime dependencies.
+and jsdom. Run `npm ci` in `extension/` once to install jsdom; the extension
+itself has no runtime dependencies.
 
 The optional real-Chromium form-unlock test also checks a page with
 `frame-src 'none'`, wrong-password clearing, cross-window capability binding,
