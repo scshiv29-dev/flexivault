@@ -1,13 +1,10 @@
-# System autofill and passkeys on mobile
+# System autofill and passkeys on Android
 
 Status: **Android implemented; device verification pending.** The Android app
 registers a native `AutofillService` and an Android 14+ `CredentialProviderService`,
 keeps login-only encrypted caches and requires a biometric or device-credential
 check for every fill and every passkey assertion. Save/update prompts are
-implemented. iOS autofill and iOS passkeys are not implemented.
-
-Expo Go cannot exercise this feature. It needs a native APK built from
-`android/` (for example `npx expo run:android` or a Gradle build).
+implemented.
 
 ## What works
 
@@ -95,18 +92,12 @@ Current limitations:
   email-first sign-in page, a dataset can fill the username even though no
   password field is present yet; the password step needs a second fill.
 - The autofill service needs Android 8.0 (API 26) or newer. Passkeys need API 34.
-- A native build is required; these features are unavailable in Expo Go.
-- iOS needs a separate AutoFill Credential Provider extension and Apple signing.
-  iOS passkeys are out of scope for this implementation.
 
 ## Architecture
 
 ```text
-React Native app (unlocked)
-  │  lib/native/autofill.ts
-  ▼
-FlexiVaultAutofillModule (native module)
-  │  login-only JSON
+FlexiVault (unlocked)
+  │  AndroidServices: login-only JSON
   ▼
 AutofillCache ── AES-256-GCM ── Android Keystore key
   │  SharedPreferences ciphertext (not a plaintext file)
@@ -141,7 +132,7 @@ AutofillSaveActivity (translucent over the target app)
 AutofillPendingStore ── AES-256-GCM ── Android Keystore key
   │  stable item id + encrypted pending credential
   ▼
-JS import on unlock/foreground
+App import on unlock/foreground
   │  merge into the encrypted vault, mark dirty, sync
   ▼
 Pending rows are also overlaid on the autofill cache
@@ -164,7 +155,7 @@ PasskeyStore (Keystore AES-GCM mirror) + VaultItem.passkey
 
 ### Cache lifecycle
 
-JS rebuilds the cache after unlock, item changes, imports, group operations and
+The app rebuilds the cache after unlock, item changes, imports, group operations and
 when the setting is enabled. Bulk changes are debounced by 300 ms.
 
 The cache is written with `SharedPreferences.commit()` after AES-GCM encryption.
@@ -235,7 +226,7 @@ The overlay:
 - sets `FLAG_SECURE`, so the captured credential is not screenshotted;
 - offers **Save** for a new login, **Update** for an existing one, and **Not
   now**;
-- hands an accepted credential to a running JS session through a short-lived
+- hands an accepted credential to the running app through a short-lived
   in-process handoff, and writes the durable copy to
   `AutofillPendingStore` in every case.
 
@@ -243,9 +234,9 @@ The overlay:
 Keystore pattern as the autofill cache, with alias `flexivault.autofill.pending.v1`.
 It is the source of truth for the next import. Pending rows are overlaid on the
 autofill cache so a just-saved login can be offered for a subsequent fill before
-the React Native app next imports it.
+the app next imports it.
 
-On unlock and foreground, the JS provider imports the queue. Stable item IDs
+On unlock and foreground, the vault repository imports the queue. Stable item IDs
 make retries idempotent. An update replaces only the credential fields; notes,
 folder, favorite flag and TOTP seed are preserved. The vault row is marked dirty
 and scheduled for encrypted sync, then the queue entry is cleared. A failed
@@ -332,13 +323,13 @@ On unlock and foreground:
 1. `readPendingPasskeys()` imports native pending creates into the vault.
 2. The vault row is marked dirty and scheduled for sync.
 3. `clearPendingPasskeys()` clears the native pending flag.
-4. `syncNativePasskeys()` mirrors all live vault passkeys into the native store.
+4. The app mirrors all live vault passkeys into the native store.
 
 The mirror uses vault tombstones: `deletedVaultItemIds` removes a passkey that
 was deleted on another device. `resetVault()` clears the native store. An empty
 local cache before the first server pull does not delete native entries; only a
 tombstone does. This matters because the provider must remain usable while the
-React Native app is locked or has not finished its first sync.
+main app is locked or has not finished its first sync.
 
 The native store key is not bound to a `CryptoObject`; the provider must read
 entries before it can show the device-auth prompt. As with autofill, the device
@@ -429,42 +420,17 @@ must be refreshed when a browser's signing certificate or package entry changes.
   password field is filled when the form has one; an email-first page can produce
   a username-only dataset, and the next step needs another fill.
 
-### Native module surface
+### Where the code is
 
-`lib/native/autofill.ts` exposes:
+- `android/app/src/main/java/com/shivamchaudhary/flexiauth/autofill/` and
+  `passkeys/`: the Android services, overlays and encrypted stores.
+- `data/AndroidServices.kt` beside them: connects those stores to the vault.
+- `android/core/src/main/kotlin/com/shivamchaudhary/flexiauth/vault/DeviceQueues.kt`:
+  what goes into the login cache, and how queued saves and passkeys are merged.
 
-```ts
-isAutofillAvailable(): Promise<boolean>;
-isAutofillEnabledOnDevice(): Promise<boolean>;
-configureAutofill(items: VaultItem[]): Promise<void>;
-lockAutofill(): Promise<void>;
-clearAutofillCache(): Promise<void>;
-openAutofillSettings(): Promise<void>;
-```
-
-The underlying module is `NativeModules.FlexiVaultAutofill`. It is registered in
-`MainApplication.kt` and implemented in
-`android/app/src/main/java/com/shivamchaudhary/flexiauth/autofill/`.
-
-`lib/native/passkeys.ts` exposes:
-
-```ts
-isPasskeyProviderAvailable(): Promise<boolean>;
-isPasskeyProviderEnabled(): Promise<boolean>;
-readPendingPasskeys(): Promise<PendingPasskey[]>;
-clearPendingPasskeys(credentialIds: string[]): Promise<void>;
-syncNativePasskeys(items: VaultItem[]): Promise<void>;
-clearNativePasskeys(): Promise<void>;
-openPasskeySettings(): Promise<void>;
-```
-
-The native module is `NativeModules.FlexiVaultPasskeys`, implemented in
-`android/app/src/main/java/com/shivamchaudhary/flexiauth/passkeys/`.
 `PasskeyCryptoTest` covers base64url, CBOR/COSE layout, auth-data flags, the
-four-byte counter, request parsing and ES256 signature verification.
-
-`buildAutofillPayload()` in `lib/vault/autofill.ts` is unit-tested to ensure that
-notes, TOTP secrets, cards and identities never enter the payload.
+four-byte counter, request parsing and ES256 signature verification. Notes, TOTP
+secrets, cards and identities never enter the login cache.
 
 ### Data model
 
@@ -487,7 +453,7 @@ the passkey; deleting the item syncs a tombstone that removes the native mirror.
 
 On a physical Android 8+ device (or an emulator with a secure lock screen):
 
-1. Build and install the native app. Expo Go is not sufficient.
+1. Build and install the app (`gradlew :app:installDebug` in `android/`).
 2. Unlock the vault, open **Settings → Security → System autofill**, enable it,
    then tap **Android autofill settings** and select FlexiVault.
 3. Add a login with `https://example.com` and, for a native test, an app package
@@ -546,28 +512,11 @@ adb shell dumpsys autofill
 adb shell dumpsys credential
 ```
 
-Do not log passwords from the service or the native module.
-
-## iOS
-
-iOS autofill requires a separate target and shared Keychain/App Group. It is not
-covered by this implementation.
-
-1. Add an `AutoFill Credential Provider` extension.
-2. Share a Keychain access group between the app and the extension.
-3. Store login identities in the shared Keychain, or store an encrypted cache
-   whose key is in the shared Keychain.
-4. Implement `ASCredentialProviderViewController` and return
-   `ASPasswordCredential` after device authentication.
-5. Add the autofill-credential-provider entitlement and provisioning.
-6. Test in Settings → Passwords → AutoFill Passwords with Safari.
-
-This needs an Apple developer account and App Store/sideload signing.
+Do not log passwords from the service.
 
 ## Distribution
 
 Android autofill uses platform APIs and AndroidX Biometric; it does not require
 Google Play services or the "draw over other apps" permission. The QR scanner and
-gallery-image decoder use ZXing Android Embedded (Apache-2.0), and
-`expo-camera`/ML Kit is no longer part of the Android build. Signed APKs are
+gallery-image decoder use ZXing Android Embedded (Apache-2.0). Signed APKs are
 published on GitHub Releases; see [`PUBLISHING.md`](PUBLISHING.md).

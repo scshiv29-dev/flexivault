@@ -16,7 +16,7 @@ import javax.crypto.spec.GCMParameterSpec
 /**
  * Keystore-encrypted passkey store used by the Android 14 credential provider.
  *
- * The credential provider must be able to sign while the React Native app is
+ * The credential provider must be able to sign while the main app is
  * locked. A pending create is queued here and imported into the encrypted vault
  * after unlock; the vault then mirrors every passkey back through [sync] so a
  * restored device can recreate the native store.

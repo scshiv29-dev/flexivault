@@ -1,7 +1,7 @@
 /**
  * Minimal QR code encoder: byte mode, error-correction level M, versions
  * 1–40, automatic mask selection. Zero dependencies so the server stays
- * dependency-free. Keep in sync with lib/qr/encode.ts in the mobile app.
+ * dependency-free.
  */
 
 // Index 0 is unused so the tables can be indexed by version number.

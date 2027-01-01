@@ -28,7 +28,7 @@ import java.util.UUID
  * Provider activity invoked after the user selects a FlexiVault passkey entry.
  * It deliberately uses the translucent theme and an empty task affinity so the
  * device-auth prompt floats over the calling browser or app without bringing
- * the main React Native task forward.
+ * the main app's task forward.
  */
 @RequiresApi(Build.VERSION_CODES.UPSIDE_DOWN_CAKE)
 class PasskeyActivity : FragmentActivity() {

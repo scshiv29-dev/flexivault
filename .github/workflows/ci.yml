@@ -14,7 +14,7 @@ concurrency:
 
 jobs:
   verify:
-    name: Type checks and tests
+    name: Server and extension
     runs-on: ubuntu-latest
     steps:
       - name: Check out the repository
@@ -24,16 +24,6 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: "22"
-          cache: npm
-
-      - name: Install JavaScript dependencies
-        run: npm ci
-
-      - name: Type-check the mobile app
-        run: npx tsc --noEmit
-
-      - name: Run mobile tests
-        run: npx jest --runInBand
 
       - name: Run server tests
         working-directory: server
@@ -51,8 +41,8 @@ jobs:
           node scripts/build-firefox.mjs
           npx --yes web-ext@10.8.0 lint --source-dir dist/firefox --self-hosted
 
-  native-core:
-    name: Native Android vault core
+  android:
+    name: Android app
     runs-on: ubuntu-latest
     steps:
       - name: Check out the repository
@@ -72,95 +62,22 @@ jobs:
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
 
-      - name: Test the Kotlin core against a real sync server
-        run: |
-          chmod +x native-android/gradlew
-          node scripts/test-native-server.mjs
+      - name: Test the vault core against a real sync server
+        run: node scripts/test-android-core.mjs
 
-      - name: Check the extension can read Kotlin-encrypted items
-        run: node scripts/check-native-envelopes.mjs
+      - name: Check the extension can read items the app encrypts
+        run: node scripts/check-envelopes.mjs
 
-  native-app:
-    name: Native Android app
-    runs-on: ubuntu-latest
-    steps:
-      - name: Check out the repository
-        uses: actions/checkout@v4
-
-      - name: Set up Java
-        uses: actions/setup-java@v4
-        with:
-          distribution: temurin
-          java-version: "17"
-
-      - name: Set up Gradle
-        uses: gradle/actions/setup-gradle@v4
-
-      - name: Test, lint and build
-        working-directory: native-android
-        run: |
-          chmod +x gradlew
-          ./gradlew :app:testDebugUnitTest :app:lintDebug :app:assembleDebug :app:assembleRelease
+      - name: Test, lint and build the app
+        working-directory: android
+        run: ./gradlew :app:testDebugUnitTest :app:lintDebug :app:assembleDebug :app:assembleRelease
 
       - name: Check the size budget
-        working-directory: native-android/app/build/outputs/apk/release
+        working-directory: android/app/build/outputs/apk/release
         run: |
           size=$(stat -c %s app-release-unsigned.apk)
           echo "Release APK: $size bytes"
           test "$size" -le $((15 * 1024 * 1024))
-
-      - name: Keep the screenshots
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: native-screens
-          path: native-android/app/build/screens
-
-  android:
-    name: Android debug build
-    runs-on: ubuntu-latest
-    steps:
-      - name: Check out the repository
-        uses: actions/checkout@v4
-
-      - name: Set up Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: "22"
-          cache: npm
-
-      - name: Set up Java
-        uses: actions/setup-java@v4
-        with:
-          distribution: temurin
-          java-version: "17"
-
-      - name: Set up the Android SDK
-        run: |
-          SDK_ROOT="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
-          echo "ANDROID_HOME=$SDK_ROOT" >> "$GITHUB_ENV"
-          echo "ANDROID_SDK_ROOT=$SDK_ROOT" >> "$GITHUB_ENV"
-          echo "$SDK_ROOT/cmdline-tools/latest/bin" >> "$GITHUB_PATH"
-          echo "$SDK_ROOT/platform-tools" >> "$GITHUB_PATH"
-          test -x "$SDK_ROOT/cmdline-tools/latest/bin/sdkmanager"
-          yes | "$SDK_ROOT/cmdline-tools/latest/bin/sdkmanager" --licenses >/dev/null || true
-          "$SDK_ROOT/cmdline-tools/latest/bin/sdkmanager" \
-            "platforms;android-36" \
-            "build-tools;36.0.0" \
-            "ndk;27.1.12297006" \
-            "cmake;3.22.1"
-
-      - name: Set up Gradle
-        uses: gradle/actions/setup-gradle@v4
-
-      - name: Install JavaScript dependencies
-        run: npm ci
-
-      - name: Build the debug APK
-        working-directory: android
-        run: |
-          chmod +x gradlew
-          ./gradlew --no-daemon :app:assembleDebug
 
       - name: Upload the debug APK
         uses: actions/upload-artifact@v4
@@ -168,3 +85,10 @@ jobs:
           name: flexivault-debug-apk
           path: android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
+
+      - name: Keep the screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: android-screens
+          path: android/app/build/screens

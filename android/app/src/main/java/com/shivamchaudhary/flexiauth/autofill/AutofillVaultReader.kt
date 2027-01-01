@@ -8,7 +8,7 @@ import java.io.File
 import java.security.MessageDigest
 import java.util.Base64
 
-/** Reads the existing encrypted Expo SQLite vault, never writes it or persists
+/** Reads the existing encrypted SQLite vault, never writes it or persists
  * the master password/key. A form unlock is scoped to the authentication activity. */
 internal object AutofillVaultReader {
   private fun open(context: Context): SQLiteDatabase? {

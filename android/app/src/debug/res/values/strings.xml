@@ -1,0 +1,5 @@
+<resources>
+  <string name="app_name">FlexiVault Debug</string>
+  <string name="autofill_service_label">FlexiVault Debug autofill</string>
+  <string name="passkey_service_label">FlexiVault Debug passkeys</string>
+</resources>

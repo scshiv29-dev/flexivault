@@ -1,7 +1,10 @@
 # Moving the mobile app from React Native to native Android
 
-**Status:** phases 1 and 2 built, phase 3 (upgrade testing on a phone) not started. The shipped app is still Expo SDK 57 / React
-Native 0.86.3; the Kotlin version is being built beside it in `native-android/`.
+**Status:** cut over in version 2.0.0. React Native, iOS and web are removed, and
+the native app is the Android project in `android/`. **Phase 3, upgrading a real
+phone from version 1, has not been done. Do it before publishing 2.0.0.** The rest
+of this document is the plan as written before the cutover, so its `lib/`, `app/`
+and `native-android/` paths are in git history, not in the tree.
 **Goal:** a smaller install and faster startup and unlock on Android.
 **Baseline build:** `dist/FlexiVault-1.0.4-test.apk`, version 1.0.4 (`versionCode` 5).
 
@@ -236,11 +239,11 @@ key derivation, codes, `otpauth://` and connect links, importers, sync and mergi
 the server client, search, groups, the security report, the generator, the vault's
 state and locking, and the queued autofill saves and passkeys.
 
-- `lib/vault/__tests__/native-vectors.test.ts` generates the shared vectors, and
-  both test suites must match them.
-- `node scripts/test-native-server.mjs` runs the Kotlin tests, including sync and
+- `vectors.json` in the core tests holds the TypeScript code's output. It is frozen:
+  the Kotlin code must keep matching it.
+- `node scripts/test-android-core.mjs` runs the Kotlin tests, including sync and
   2FA against a temporary real server.
-- `node scripts/check-native-envelopes.mjs` opens Kotlin output with the
+- `node scripts/check-envelopes.mjs` opens Kotlin output with the
   extension's crypto.
 
 ### Phase 2: Compose UI
@@ -250,12 +253,11 @@ app. Order: unlock and create vault, vault list and item view, codes, edit and
 new item, scan, import, groups, security, settings and 2FA. Replicate the theme
 from `lib/theme.tsx`, and add an R8-on size check to CI that fails over budget.
 
-**Progress: built, not yet run on a phone.** `native-android/app` is a debug app
-(`com.shivamchaudhary.flexiauth.native.debug`, "FlexiVault Native") that installs
-beside the current one with its own empty vault. Until cutover it compiles the
-autofill, passkey and icon sources from `android/`, so there is one copy.
+**Progress: built, not yet run on a phone.** The debug app
+(`com.shivamchaudhary.flexiauth.debug`, "FlexiVault Debug") installs beside the
+released one with its own empty vault.
 
-- `.\gradlew.bat :app:assembleDebug` in `native-android` builds it.
+- `.\gradlew.bat :app:assembleDebug` in `android` builds it.
 - `.\gradlew.bat :app:testDebugUnitTest` reads databases and secrets in the React
   Native app's format, drives the real activity, and draws every screen in light,
   dark and large text to `app/build/screens`.
@@ -288,6 +290,8 @@ Install real 1.0.4 builds, populate them, then upgrade to the native build:
 Remove `node_modules`-based Gradle wiring, the React Native plugin, and the JS
 source tree. Update CI, `README.md`, `docs/AUTOFILL.md` and `docs/PUBLISHING.md`,
 then release as a new major version.
+
+**Done in 2.0.0.** The release is one signed APK for all phones.
 
 **Rollback:** Android blocks version downgrades, so rollback means shipping the
 last React Native code with a higher `versionCode`. This works because the
